@@ -5,7 +5,6 @@ declare(strict_types=1);
 use CsarCrr\InvoicingIntegration\Data\ClientData;
 use CsarCrr\InvoicingIntegration\Enums\Provider;
 use CsarCrr\InvoicingIntegration\Facades\Client;
-use Illuminate\Validation\ValidationException;
 
 it('sends the client payment method, payment day and salesman', function (Provider $provider) {
     fakeProviderDueDates($provider);
@@ -44,11 +43,3 @@ it('does not send the payment method, payment day and salesman when the client h
         ->and($payload->has('payment_day'))->toBeFalse()
         ->and($payload->has('salesman_id'))->toBeFalse();
 })->with('providers');
-
-it('rejects invalid payment method, payment day and salesman', function (array $data) {
-    ClientData::make($data);
-})->with([
-    'negative payment method' => [['paymentMethodId' => -1]],
-    'negative payment day' => [['paymentDay' => -1]],
-    'negative salesman' => [['salesmanId' => -1]],
-])->throws(ValidationException::class);

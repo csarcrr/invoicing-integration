@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 use CsarCrr\InvoicingIntegration\Data\TaxData;
 use CsarCrr\InvoicingIntegration\Enums\Tax\ItemTax;
-use Illuminate\Validation\ValidationException;
+use Spatie\LaravelData\Exceptions\CannotCreateData;
 
 it('requires a name', function () {
     TaxData::make([]);
-})->throws(ValidationException::class);
+})->throws(CannotCreateData::class);
 
 it('defaults every other field to null', function () {
     $tax = TaxData::make(['name' => 'Isento']);

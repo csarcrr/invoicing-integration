@@ -333,7 +333,6 @@ $invoiceData = InvoiceData::make([
 
 - Client information is **required** when transport details are provided
 - Origin date is **required** when setting transport details
-- Country codes must be valid ISO 2-letter codes (PT, ES, FR, etc.)
 - `country` has no default: an address without one is sent without a country, and the provider decides whether it needs one. Moloni rejects a transport document without both countries
 
 ## Drafts

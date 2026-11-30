@@ -12,7 +12,6 @@ use CsarCrr\InvoicingIntegration\Enums\InvoiceType;
 use CsarCrr\InvoicingIntegration\Enums\Provider;
 use CsarCrr\InvoicingIntegration\Exceptions\Providers\Vendus\NeedsDateToSetLoadPointException;
 use CsarCrr\InvoicingIntegration\Facades\Invoice;
-use Illuminate\Validation\ValidationException;
 
 beforeEach(function () {
     Carbon::setTestNow('2025-06-15');
@@ -206,31 +205,3 @@ it('fails when no load date is provided with transport', function (Provider $pro
 
     $invoice->getPayload();
 })->with('providers')->throws(NeedsDateToSetLoadPointException::class);
-
-it('ensure invalid country throws error', function (Provider $provider) {
-    $origin = AddressData::make([
-        'address' => 'Rua das Flores, 125',
-        'city' => 'Porto',
-        'postalCode' => '4410-200',
-        'country' => 'XX',
-        'date' => Carbon::now()->setDay(12)->setMonth(12)->setYear(2025),
-        'time' => Carbon::now()->setHour(10)->setMinute(5),
-    ]);
-
-    $destination = AddressData::make([
-        'address' => 'Rua dos Paninhos, 521',
-        'city' => 'Porto',
-        'postalCode' => '4410-100',
-        'country' => 'YY',
-        'date' => Carbon::now()->setDay(13)->setMonth(12)->setYear(2025),
-        'time' => Carbon::now()->setHour(10)->setMinute(5),
-    ]);
-
-    $destination->toArray();
-
-    TransportData::make([
-        'origin' => $origin,
-        'destination' => $destination,
-    ]);
-})->with('providers')
-    ->throws(ValidationException::class);

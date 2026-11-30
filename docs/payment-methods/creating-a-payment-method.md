@@ -27,7 +27,7 @@ echo $created->id; // provider-assigned ID
 | `type` | `?PaymentMethod` | `null`  | Kind of payment method                    |
 | `id`   | `?int`           | `null`  | Provider-assigned ID, filled after create |
 
-`PaymentMethodData::make()` throws a `ValidationException` when `name` is missing.
+`PaymentMethodData::make()` throws a `CannotCreateData` exception when `name` is missing.
 
 ## Moloni
 

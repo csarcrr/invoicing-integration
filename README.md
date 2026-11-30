@@ -164,7 +164,7 @@ The result contains everything you need:
 }
 ```
 
-> `ClientData`, `ItemData`, `PaymentData`, and other value objects extend `spatie/laravel-data\Data`. Instantiate them with `::make([...])` (or via dependency injection) so validation and transformers run before each HTTP request.
+> `ClientData`, `ItemData`, `PaymentData`, and other value objects extend `spatie/laravel-data\Data`. Instantiate them with `::make([...])` (or via dependency injection) so transformers run before each HTTP request.
 
 > Prefer the `Invoice` facade for day-to-day usage. If you need to resolve the underlying action for dependency injection (e.g., in jobs), bind `CsarCrr\InvoicingIntegration\InvoiceAction` from the container.
 
@@ -212,7 +212,7 @@ See [docs/clients/README.md](docs/clients/README.md) for pagination and filterin
 
 - Receipts (RG) are the only document without items
 - Credit notes require related document references, payments, and a reason
-- Transport details require a client, origin date, and valid ISO 3166-1 codes
+- Transport details require a client and an origin date
 - Output formats (`PDF_BASE64`, `ESCPOS`) can be persisted via the `Output` value object (`save()`, `getPath()`, etc.)
 
 ## Quick Start

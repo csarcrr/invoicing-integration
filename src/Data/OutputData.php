@@ -9,11 +9,9 @@ use CsarCrr\InvoicingIntegration\Enums\OutputFormat;
 use CsarCrr\InvoicingIntegration\Traits\HasMakeValidation;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
-use Spatie\LaravelData\Attributes\MergeValidationRules;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Optional;
 
-#[MergeValidationRules]
 class OutputData extends Data implements DataNeedsValidation
 {
     use HasMakeValidation;

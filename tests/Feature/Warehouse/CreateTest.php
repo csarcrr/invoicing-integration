@@ -16,8 +16,7 @@ test('maps the created warehouse onto WarehouseData', function (Provider $provid
     $create = Warehouse::create(WarehouseData::make([
         'name' => 'Armazém Principal',
         'address' => 'Rua Nova de Mil Fontes, 35',
-    ]));
-    $code = $create->getPayload()->get('code');
+    ])->additional(['code' => 'ARM1']));
 
     $warehouse = $create->execute()->get();
 
@@ -28,7 +27,7 @@ test('maps the created warehouse onto WarehouseData', function (Provider $provid
 
     match ($provider) {
         Provider::VENDUS => expect($warehouse->getAdditionalData()['type'])->toBe('store'),
-        Provider::MOLONI => expect($warehouse->getAdditionalData()['code'])->toBe($code),
+        Provider::MOLONI => expect($warehouse->getAdditionalData()['code'])->toBe('ARM1'),
     };
 })->with('providers');
 

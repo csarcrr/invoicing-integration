@@ -12,7 +12,6 @@ use CsarCrr\InvoicingIntegration\Provider\Moloni\Country\Fetch as FetchCountry;
 use CsarCrr\InvoicingIntegration\Provider\Moloni\Warehouse;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Http;
-use Illuminate\Support\Str;
 
 use function collect;
 use function throw_if;
@@ -45,9 +44,11 @@ class Create extends Warehouse implements ShouldCreateWarehouse
             (string) $response->json('message', 'Warehouse could not be created.')
         );
 
+        $additionalData = $this->data->getAdditionalData();
+
         $this->data = WarehouseData::make(
             ['id' => (int) $response->json('warehouse_id')] + $this->data->toArray()
-        )->additional(['code' => $this->payload->get('code')]);
+        )->additional($additionalData);
 
         return $this;
     }
@@ -73,7 +74,12 @@ class Create extends Warehouse implements ShouldCreateWarehouse
     protected function buildPayload(): void
     {
         $this->payload->put('title', $this->data->name);
-        $this->payload->put('code', Str::random(8));
+
+        $code = $this->data->getAdditionalData()['code'] ?? null;
+
+        if (! is_null($code)) {
+            $this->payload->put('code', $code);
+        }
 
         if (! is_null($this->data->address)) {
             $this->payload->put('address', $this->data->address);

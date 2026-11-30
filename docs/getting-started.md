@@ -132,7 +132,7 @@ Sample invoice response:
 
 When you need to pass structured data (clients, payments, etc.), prefer the
 `::make()` named constructor provided by `spatie/laravel-data` so every field is
-validated and transformed before the request reaches the provider.
+transformed before the request reaches the provider.
 
 ## Understanding the API
 

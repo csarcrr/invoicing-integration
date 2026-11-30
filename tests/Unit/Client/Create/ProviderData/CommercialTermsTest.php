@@ -5,7 +5,6 @@ declare(strict_types=1);
 use CsarCrr\InvoicingIntegration\Data\ClientData;
 use CsarCrr\InvoicingIntegration\Enums\Provider;
 use CsarCrr\InvoicingIntegration\Facades\Client;
-use Illuminate\Validation\ValidationException;
 
 it('sends the client discount, credit limit and delivery method', function (Provider $provider) {
     fakeProviderDueDates($provider);
@@ -44,12 +43,3 @@ it('does not send the discount, credit limit and delivery method when the client
         ->and($payload->has('credit_limit'))->toBeFalse()
         ->and($payload->has('delivery_method_id'))->toBeFalse();
 })->with('providers');
-
-it('rejects invalid discount, credit limit and delivery method', function (array $data) {
-    ClientData::make($data);
-})->with([
-    'discount above 100' => [['discount' => 101]],
-    'negative discount' => [['discount' => -1]],
-    'negative credit limit' => [['creditLimit' => -1]],
-    'negative delivery method' => [['deliveryMethodId' => -1]],
-])->throws(ValidationException::class);

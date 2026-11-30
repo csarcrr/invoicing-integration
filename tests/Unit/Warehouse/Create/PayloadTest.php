@@ -30,7 +30,7 @@ it('builds the payload from the warehouse data', function (Provider $provider) {
             'local' => 'Setúbal',
             'postalcode' => '1100-234',
         ]),
-        Provider::MOLONI => expect(collect($payload)->except('code')->all())->toBe([
+        Provider::MOLONI => expect($payload)->toBe([
             'title' => 'Armazém Principal',
             'address' => 'Rua Nova de Mil Fontes, 35',
             'city' => 'Setúbal',
@@ -47,22 +47,17 @@ it('does not send the country to Vendus', function () {
     expect($payload->keys()->all())->toBe(['title']);
 });
 
-it('leaves out the fields that are not set', function (Provider $provider) {
+it('leaves out the fields that are not set', function () {
     $keys = Warehouse::create(WarehouseData::make(['name' => 'Loja']))->getPayload()->keys()->all();
 
-    match ($provider) {
-        Provider::VENDUS => expect($keys)->toBe(['title']),
-        Provider::MOLONI => expect($keys)->toBe(['title', 'code']),
-    };
+    expect($keys)->toBe(['title']);
 })->with('providers');
 
-it('generates a random code', function () {
-    mockConfiguration(Provider::MOLONI);
+it('sends the code from the additional data', function (Provider $provider) {
+    $payload = Warehouse::create(WarehouseData::make(['name' => 'Loja'])->additional(['code' => 'ARM1']))->getPayload();
 
-    $first = Warehouse::create(WarehouseData::make(['name' => 'Loja']))->getPayload()->get('code');
-    $second = Warehouse::create(WarehouseData::make(['name' => 'Loja']))->getPayload()->get('code');
-
-    expect($first)->toBeString()
-        ->toHaveLength(8)
-        ->and($second)->not->toBe($first);
-});
+    match ($provider) {
+        Provider::VENDUS => expect($payload->has('code'))->toBeFalse(),
+        Provider::MOLONI => expect($payload->get('code'))->toBe('ARM1'),
+    };
+})->with('providers');

@@ -434,7 +434,7 @@ use CsarCrr\InvoicingIntegration\Contracts\IntegrationProvider\Warehouse\ShouldC
 | Method             | Return Type     | Description                                                                                       |
 | ------------------ | --------------- | ------------------------------------------------------------------------------------------------- |
 | `execute()`        | `static`        | Send the create request and populate the returned `WarehouseData`; throws `RequestFailedException` if the provider rejects the warehouse |
-| `get()`   | `WarehouseData` | The created warehouse, with the provider-assigned `id`; on Moloni the generated `code` is in `getAdditionalData()`; on Vendus the other response fields (such as `type`) are in `getAdditionalData()` |
+| `get()`   | `WarehouseData` | The created warehouse, with the provider-assigned `id`; on Moloni the `code` you set is in `getAdditionalData()`; on Vendus the other response fields (such as `type`) are in `getAdditionalData()` |
 | `getUrl()`         | `string`        | The request URL the warehouse is sent to                                                          |
 | `getPayload()`     | `Collection`    | Inspect the payload sent to the provider (`title` and the optional fields)                        |
 
@@ -755,7 +755,7 @@ All DTOs extend `spatie/laravel-data\Data`, expose a `::make()` factory, and rel
 on **public typed properties** rather than getters. Access values with
 `$dto->property` and rely on `Optional`-typed attributes to differentiate between
 `null` and "not provided" states. Always call `::make([...])` (or resolve from the
-container) so validation rules and transformers run before the HTTP request.
+container) so transformers run before the HTTP request.
 
 `Optional` and `null` serve different purposes:
 
@@ -798,9 +798,6 @@ $invoiceData = InvoiceData::make([
 | `dueDate`          | `?DueDateTerm`            | Payment term, sent on any document type |
 | `output`           | `OutputData`              | Preferred output format (PDF default)           |
 
-> `InvoiceData` implements `DataNeedsValidation`, so misconfigured payloads throw
-> before any HTTP request runs.
-
 ### ClientData
 
 **Usage:**
@@ -820,7 +817,7 @@ ClientData::make([
 | `id`                | `Optional<string>` | Provider-assigned identifier        |
 | `name`              | `Optional<string>` | Client name (auto-trimmed)          |
 | `vat`               | `Optional<string\|int>` | VAT / fiscal ID                |
-| `email`             | `Optional<string>` | Email (validated)                   |
+| `email`             | `Optional<string>` | Email                               |
 | `country`           | `Optional<string>` | ISO 3166-1 alpha-2 code             |
 | `city`              | `Optional<string>` | City name                           |
 | `address`           | `Optional<string>` | Street address                      |
@@ -1046,7 +1043,7 @@ use CsarCrr\InvoicingIntegration\Data\WarehouseData;
 | `postalCode` | `?string` | Postal code, sent as `zip_code` on Moloni and `postalcode` on Vendus |
 | `country`    | `?string` | ISO 3166-1 alpha-2 code, looked up as `country_id` on Moloni; not sent on Vendus |
 
-`address`, `city`, `postalCode` and `country` are inputs to `Warehouse::create()`; `Warehouse::find()` fills only `id` and `name`. Other fields the provider returns, and the code Moloni create generates, are available through `getAdditionalData()`. On Vendus, `Warehouse::create()` puts the response fields other than `id` and `title` there, such as `type`.
+`address`, `city`, `postalCode` and `country` are inputs to `Warehouse::create()`; `Warehouse::find()` fills only `id` and `name`. Other fields the provider returns, and the `code` you set for Moloni create, are available through `getAdditionalData()`. On Vendus, `Warehouse::create()` puts the response fields other than `id` and `title` there, such as `type`.
 
 ---
 
@@ -1127,7 +1124,7 @@ $payment = PaymentData::make([
 | `amount` | `?int`           | Payment amount (in cents) |
 
 `PaymentData` extends `Spatie\LaravelData\Data`, so you can provide plain
-arrays or DTOs to `::make()` and let transformers/validation prepare the payload
+arrays or DTOs to `::make()` and let transformers prepare the payload
 before the HTTP request is issued.
 
 ---
@@ -1179,7 +1176,7 @@ $transport = TransportData::make([
 | `address`    | `?string` | Street and house number             |
 | `city`       | `?string` | City                                |
 | `postalCode` | `?string` | Postal code                         |
-| `country`    | `?string` | ISO 3166-1 alpha-2 code (validated); not sent when `null` |
+| `country`    | `?string` | ISO 3166-1 alpha-2 code; not sent when `null` |
 | `date`       | `?Carbon` | Optional load/unload date           |
 | `time`       | `?Carbon` | Optional load/unload time           |
 
@@ -1385,7 +1382,6 @@ These are thrown before the request is sent to the provider, during local valida
 | `InvoiceRequiresClientVatException`               | Client provided with empty VAT or name but no VAT |
 | `CreditNoteReasonIsMissingException`              | NC type without credit note reason          |
 | `NeedsDateToSetLoadPointException`                | Transport without origin date               |
-| `InvalidCountryException`                         | Invalid ISO country code                    |
 | `UnsupportedQuantityException`                    | Item quantity is zero or negative           |
 | `MissingRelatedDocumentException`                 | Credit note item without related document   |
 | `ExemptionCanOnlyBeUsedWithExemptTaxException`    | Tax exemption set without `ItemTax::EXEMPT` |

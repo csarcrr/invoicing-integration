@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 use CsarCrr\InvoicingIntegration\Data\PaymentMethodData;
 use CsarCrr\InvoicingIntegration\Enums\PaymentMethod;
-use Illuminate\Validation\ValidationException;
+use Spatie\LaravelData\Exceptions\CannotCreateData;
 
 it('requires a name', function () {
     PaymentMethodData::make([]);
-})->throws(ValidationException::class);
+})->throws(CannotCreateData::class);
 
 it('defaults the type and the id to null', function () {
     $paymentMethod = PaymentMethodData::make(['name' => 'Multibanco']);

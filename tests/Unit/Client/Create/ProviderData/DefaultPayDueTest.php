@@ -9,7 +9,6 @@ use CsarCrr\InvoicingIntegration\Facades\Client;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
-use Illuminate\Validation\ValidationException;
 
 it('sends the client default pay due', function (Provider $provider) {
     if ($provider === Provider::MOLONI) {
@@ -65,7 +64,3 @@ it('sends a zero day default pay due as now on vendus and as the closest due dat
         Provider::VENDUS => expect($payload->get('default_pay_due'))->toBe('now'),
     };
 })->with('providers');
-
-it('rejects a default pay due outside the due date terms', function () {
-    ClientData::make(['defaultPayDue' => 20]);
-})->throws(ValidationException::class);

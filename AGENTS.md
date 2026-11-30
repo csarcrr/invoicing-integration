@@ -44,7 +44,7 @@ Facades/Invoice::create(InvoiceData)
 
 - `src/Actions/`: orchestrators that route each operation to the provider via `match` on the `Provider` enum.
 - `src/Contracts/IntegrationProvider/<Resource>/`: one contract per operation, named `Should<Operation><Resource>` (e.g. `ShouldCreateInvoice`, `ShouldCreateClient`).
-- `src/Data/`: Spatie Laravel Data DTOs, validated on construction.
+- `src/Data/`: Spatie Laravel Data DTOs.
 - `src/Enums/`: domain enums. `Tax/` holds `ItemTax`; `Providers/` holds the supported-property enums.
 - `src/Facades/`: one facade per resource (`Invoice`, `Client`, `Item`, ...).
 - `src/Provider/Vendus/` and `src/Provider/Moloni/`: provider-specific logic, mirroring the resource sub-folders.
@@ -107,7 +107,7 @@ Two macros are registered in the service provider:
 - **Map, do not manage.** Every field the developer sets must reach the provider in the shape the provider expects. Fix only cases where the package drops, renames or mis-shapes data, or where no input can produce a field the provider needs.
 - **Provider notes.** Provider rules a developer is likely to hit go in that provider's section of the docs as a note. The note informs; the code stays unchanged.
 - **Dependencies.** Before relying on how a dependency behaves (Spatie Laravel Data casting, validation, rule inference, any other package), read its source in `vendor/`. Base the code on the source, not on assumptions.
-- **Nested DTOs.** Pass nested DTOs and collections to `make()` as arrays. Spatie builds them from the property type or its `@var` docblock; a `Collection` or `Data` instance fails the inferred `array` rule.
+- **Nested DTOs.** `make()` accepts nested DTOs as instances or arrays, and keeps the additional data of nested DTOs and of the items of nested collections. Spatie builds the nested values from the property type or its `@var` docblock.
 - **Docs sync.** Docs under `docs/` must match the code at all times. A change that alters behaviour, signatures, supported providers or supported operations updates the affected docs pages in the same change. List the pages you updated in your summary; if none needed an update, say so.
 - **Task completion.** Never declare a task done. Hand the work back and let the user judge completion.
 

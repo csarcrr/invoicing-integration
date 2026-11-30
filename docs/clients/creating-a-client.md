@@ -67,7 +67,7 @@ $clientData = ClientData::make([
 | ------------------- | -------------------------------------- |
 | `name`              | Company or individual name             |
 | `vat`               | Tax ID / VAT number                    |
-| `email`             | Billing email (validated format)       |
+| `email`             | Billing email                          |
 | `phone`             | Phone number                           |
 | `address`           | Street address                         |
 | `city`              | City name                              |

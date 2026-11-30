@@ -68,7 +68,7 @@ Sample response:
 
 > Because `ClientData`, `PaymentData`, and other value objects extend
 > `spatie/laravel-data\Data`, always instantiate them via `::make([...])` (or
-> dependency injection) so transformers, defaults, and validation attributes are
+> dependency injection) so transformers and defaults are
 > applied consistently.
 
 ## Important Legal Disclaimer

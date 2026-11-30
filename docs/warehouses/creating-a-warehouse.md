@@ -34,11 +34,11 @@ The request is sent to `warehouses/insert`. The fields are mapped as follows:
 | `postalCode`    | `zip_code`   |
 | `country`       | `country_id` |
 
-- Moloni requires a `code`. The package generates a random 8-character code and sends it with the request; it is not an input. The generated code is returned in `getAdditionalData()['code']`.
+- Moloni requires a `code`. Set it with `->additional(['code' => 'ARM1'])` on `WarehouseData`. The package sends it only when it is set, and Moloni rejects a warehouse without it.
 - `country` is an ISO 3166-1 alpha-2 code. The package looks up the Moloni `country_id` with `countries/getAll` before the warehouse is sent, so one extra request is made when `country` is set.
 - Fields that are not set are left out of the request.
 
-The returned warehouse is mapped from the response: `id` from `warehouse_id`. The other fields are kept from the input, and the generated `code` is kept in additional data. A response whose `valid` is not `1` throws `RequestFailedException` with the provider's `message`.
+The returned warehouse is mapped from the response: `id` from `warehouse_id`. The other fields are kept from the input, and the additional data you set, such as `code`, is kept. A response whose `valid` is not `1` throws `RequestFailedException` with the provider's `message`.
 
 > [!NOTE]
 > Moloni moves all stock to the first warehouse created.

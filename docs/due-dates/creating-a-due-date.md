@@ -26,7 +26,7 @@ echo $created->id; // provider-assigned ID
 | `days` | `int`    | —       | Required. Number of days until payment    |
 | `id`   | `?int`   | `null`  | Provider-assigned ID, filled after create |
 
-`DueDateData::make()` throws a `ValidationException` when `name` or `days` is missing.
+`DueDateData::make()` throws a `CannotCreateData` exception when `name` or `days` is missing.
 
 ## Moloni
 

@@ -230,7 +230,6 @@ $item = ItemData::make([
 | Exception                          | Meaning                       | How to Fix                           |
 | ---------------------------------- | ----------------------------- | ------------------------------------ |
 | `NeedsDateToSetLoadPointException` | Transport without origin date | Set the origin date                  |
-| `InvalidCountryException`          | Invalid ISO country code      | Use valid 2-letter code (PT, ES, FR) |
 
 ## Catching Multiple Exceptions
 
