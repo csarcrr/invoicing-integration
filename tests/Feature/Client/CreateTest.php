@@ -17,8 +17,12 @@ test('create client request is successful', function (Provider $provider, string
     $data = Client::create($client)->execute()->get();
 
     expect($data->id)->toBeString()
-        ->and($data->name)->toBeString()
-        ->and($data->vat)->toBeInt();
+        ->and($data->name)->toBeString();
+
+    match ($provider) {
+        Provider::VENDUS => expect($data->vat)->toBe('223098091'),
+        Provider::MOLONI => expect($data->vat)->toBe(123456789),
+    };
 
     Http::assertSentCount(1);
 })->with('providers', ['create']);
