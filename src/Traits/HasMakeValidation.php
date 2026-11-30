@@ -6,8 +6,6 @@ namespace CsarCrr\InvoicingIntegration\Traits;
 
 use Spatie\LaravelData\Data;
 
-use function collect;
-
 trait HasMakeValidation
 {
     /**
@@ -15,23 +13,50 @@ trait HasMakeValidation
      */
     public static function make(array $data): self
     {
-        $normalizedData = collect($data)
-            ->map(fn (mixed $item) => self::transformItemToArray($item))
-            ->map(function (mixed $item) {
-                // nested Data instances must be transformed to arrays, or the collector does not accept them
-                // this only works for 1 level of nesting
-                if (! is_array($item)) {
-                    return $item;
-                }
+        $itemsAdditionalData = static::collectItemsAdditionalData($data);
+        $built = static::from($data);
 
-                return collect($item)->map(fn (mixed $item) => self::transformItemToArray($item))->toArray();
-            })->all();
-
-        return static::validateAndCreate($normalizedData);
+        return static::restoreItemsAdditionalData($built, $itemsAdditionalData);
     }
 
-    protected static function transformItemToArray(mixed $item): mixed
+    /**
+     * @param  array<string, mixed>  $data
+     * @return array<string, array<int|string, array<string, mixed>>>
+     */
+    protected static function collectItemsAdditionalData(array $data): array
     {
-        return $item instanceof Data ? $item->toArray() : $item;
+        return collect($data)
+            ->filter(fn (mixed $value) => is_iterable($value))
+            ->map(fn (iterable $items) => static::collectAdditionalDataByIndex($items))
+            ->filter()
+            ->all();
+    }
+
+    /**
+     * @return array<int|string, array<string, mixed>>
+     */
+    protected static function collectAdditionalDataByIndex(iterable $items): array
+    {
+        return collect($items)
+            ->filter(fn (mixed $item) => $item instanceof Data)
+            ->map(fn (Data $item) => $item->getAdditionalData())
+            ->filter()
+            ->all();
+    }
+
+    /**
+     * @param  array<string, array<int|string, array<string, mixed>>>  $itemsAdditionalData
+     */
+    protected static function restoreItemsAdditionalData(self $built, array $itemsAdditionalData): self
+    {
+        foreach ($itemsAdditionalData as $property => $additionalDataByIndex) {
+            $items = collect($built->{$property});
+
+            foreach ($additionalDataByIndex as $index => $additionalData) {
+                $items->get($index)->additional($additionalData);
+            }
+        }
+
+        return $built;
     }
 }

@@ -11,7 +11,6 @@ use CsarCrr\InvoicingIntegration\Traits\HasMakeValidation;
 use CsarCrr\InvoicingIntegration\Traits\HidesAdditionalData;
 use CsarCrr\InvoicingIntegration\Transformers\Name;
 use Spatie\LaravelData\Attributes\MapName;
-use Spatie\LaravelData\Attributes\Validation\Rule;
 use Spatie\LaravelData\Attributes\WithCast;
 use Spatie\LaravelData\Attributes\WithTransformer;
 use Spatie\LaravelData\Casts\DateTimeInterfaceCast;
@@ -28,7 +27,6 @@ class ClientData extends Data implements DataNeedsValidation
     public function __construct(
         #[WithTransformer(Name::class)]
         public Optional|null|string $name,
-        #[Rule('nullable|email')]
         public Optional|string $email,
         public Optional|string $country,
         public Optional|LanguageData $language,
@@ -40,17 +38,16 @@ class ClientData extends Data implements DataNeedsValidation
         public Optional|string $notes,
 
         public Optional|DueDateTerm $defaultPayDue,
-        #[Rule('numeric|min:0|max:100')]
         public Optional|float $discount,
-        #[Rule('numeric|min:0')]
         public Optional|float $creditLimit,
-        #[Rule('integer|min:0')]
         public Optional|int $deliveryMethodId,
+        public Optional|int $paymentMethodId,
+        public Optional|int $paymentDay,
+        public Optional|int $salesmanId,
 
         public Optional|string|int $vat,
         public Optional|string $id,
-        #[MapName(SnakeCaseMapper::class)]
-        public Optional|string $externalReference,
+        public Optional|string $reference,
         public Optional|string $status,
 
         #[MapName(SnakeCaseMapper::class)]
