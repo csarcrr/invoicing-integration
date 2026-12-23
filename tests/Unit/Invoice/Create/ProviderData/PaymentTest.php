@@ -154,3 +154,23 @@ it('throws error when the provider has no payment method of that type', function
     PaymentMethod::MONEY_TRANSFER,
     PaymentMethod::CURRENT_ACCOUNT,
 ]);
+
+it('sends the payment date from the additional data', function (Provider $provider) {
+    fakeProviderPaymentMethods($provider);
+
+    $payment = PaymentData::from(['amount' => 500, 'method' => PaymentMethod::CREDIT_CARD])
+        ->additional(['date' => '2026-12-01']);
+
+    $payload = Invoice::create(
+        InvoiceData::make([
+            'type' => InvoiceType::InvoiceReceipt,
+            'items' => [ItemData::from(['reference' => 'reference-1'])],
+            'payments' => [$payment],
+        ])
+    )->getPayload();
+
+    match ($provider) {
+        Provider::VENDUS => expect($payload->get('payments')[0])->not->toHaveKey('date'),
+        Provider::MOLONI => expect($payload->get('payments')[0]['date'])->toBe('2026-12-01'),
+    };
+})->with('providers');

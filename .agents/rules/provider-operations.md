@@ -37,4 +37,4 @@ Every operation (create, get, find, update, delete, cancel...) follows the same 
 ## Unsupported fields
 
 - When a provider does not support a DTO field, leave it out of the payload and document it in that provider's docs section. Never throw: throwing breaks the developer's automations.
-- When a provider requires a value no DTO field carries, read it from the DTO's additional data under the provider's field name and send it only when set. Never generate or default it, and never add a DTO field for one provider (see `.agents/rules/dtos.md`).
+- When a provider requires a value no DTO field carries, read it from the DTO's additional data under the provider's field name and send it only when set. Never generate a value the developer must choose. When the package has a working default for it, keep the default and let additional data override it. A DTO field always wins over additional data. Never add a DTO field for one provider (see `.agents/rules/dtos.md`).

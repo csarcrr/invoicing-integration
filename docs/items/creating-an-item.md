@@ -84,6 +84,8 @@ The package sends what you set and does not check these fields itself. When one 
 
 On Moloni, a missing `category` throws `MissingCategoryException` before any request.
 
+Moloni reads `stock`, and the tax line's `order` and `cumulative`, from the additional data. They are sent as `0` when not set. Set them with `->additional(['stock' => 5, 'order' => 0, 'cumulative' => 0])` on `ItemData`. Vendus does not read these keys.
+
 ## Units
 
 `ItemData->unit` accepts any enum that implements the `ShouldBeUnit` contract. The package ships with `Unit` as a default implementation:

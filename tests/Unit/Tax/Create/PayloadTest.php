@@ -34,3 +34,27 @@ it('does not send the fields that are not set', function () {
     expect($payload)->not->toHaveKeys(['value', 'vat_type', 'fiscal_zone'])
         ->and($payload['exemption_reason'])->toBe('');
 });
+
+it('sends the type from the additional data', function () {
+    $payload = Tax::create(TaxData::make(['name' => 'Taxa'])->additional(['type' => 2]))->getPayload();
+
+    expect($payload->get('type'))->toBe(2);
+});
+
+it('sends the saft type from the additional data', function () {
+    $payload = Tax::create(TaxData::make(['name' => 'Taxa'])->additional(['saft_type' => 2]))->getPayload();
+
+    expect($payload->get('saft_type'))->toBe(2);
+});
+
+it('sends the stamp tax from the additional data', function () {
+    $payload = Tax::create(TaxData::make(['name' => 'Taxa'])->additional(['stamp_tax' => '1']))->getPayload();
+
+    expect($payload->get('stamp_tax'))->toBe('1');
+});
+
+it('sends the active by default flag from the additional data', function () {
+    $payload = Tax::create(TaxData::make(['name' => 'Taxa'])->additional(['active_by_default' => 1]))->getPayload();
+
+    expect($payload->get('active_by_default'))->toBe(1);
+});

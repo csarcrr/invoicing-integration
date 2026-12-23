@@ -225,11 +225,13 @@ class Update extends Item implements ShouldUpdateItem
             return null;
         }
 
+        $additionalData = $this->data->getAdditionalData();
+
         return [[
             'tax_id' => $tax['id'],
             'value' => $tax['rate'],
-            'order' => 0,
-            'cumulative' => 0,
+            'order' => $additionalData['order'] ?? 0,
+            'cumulative' => $additionalData['cumulative'] ?? 0,
         ]];
     }
 

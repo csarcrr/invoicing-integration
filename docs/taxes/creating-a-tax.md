@@ -32,7 +32,7 @@ The request is sent to `taxes/insert`:
 | `fiscalZone`      | `fiscal_zone`      |
 | `exemptionReason` | `exemption_reason` |
 
-The tax is always created as a VAT percentage that is not active by default: `type=1`, `saft_type=1`, `stamp_tax=''` and `active_by_default=0`. `exemption_reason` is sent empty when not set. `rate`, `type` and `fiscalZone` are left out when not set.
+The tax is created as a VAT percentage that is not active by default when not set: `type=1`, `saft_type=1`, `stamp_tax=''` and `active_by_default=0`. Set them with `->additional([...])` on `TaxData`, using the Moloni field names, for example `->additional(['active_by_default' => 1])`. The additional `type` is sent as Moloni's `type`; `vat_type` still comes from `TaxData::type`. `exemption_reason` is sent empty when not set. `rate`, `type` and `fiscalZone` are left out when not set.
 
 > [!NOTE]
 > Moloni requires `value`, `vat_type` and `fiscal_zone`, and requires an `exemptionReason` when the rate is 0. On Portuguese fiscal zones it only accepts `M01` to `M16`. A missing or invalid field throws `RequestFailedException` with the Moloni error.

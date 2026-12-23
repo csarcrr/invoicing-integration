@@ -51,16 +51,18 @@ class Create extends Tax implements ShouldCreateTax
      */
     public function getPayload(): Collection
     {
+        $additionalData = $this->data->getAdditionalData();
+
         $this->payload = collect([
             'name' => $this->data->name,
             'value' => $this->data->rate,
-            'type' => 1,
-            'saft_type' => 1,
+            'type' => $additionalData['type'] ?? 1,
+            'saft_type' => $additionalData['saft_type'] ?? 1,
             'vat_type' => $this->data->type?->value,
-            'stamp_tax' => '',
+            'stamp_tax' => $additionalData['stamp_tax'] ?? '',
             'exemption_reason' => $this->data->exemptionReason ?? '',
             'fiscal_zone' => $this->data->fiscalZone,
-            'active_by_default' => 0,
+            'active_by_default' => $additionalData['active_by_default'] ?? 0,
         ])->reject(fn (mixed $value) => is_null($value));
 
         return $this->payload;

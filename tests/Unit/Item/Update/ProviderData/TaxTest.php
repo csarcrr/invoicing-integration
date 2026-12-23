@@ -124,3 +124,25 @@ it('fails when the moloni tax is not configured, without any request', function 
 
     Http::assertNothingSent();
 })->with([ItemTax::NORMAL, ItemTax::EXEMPT]);
+
+it('sends the tax order from the additional data', function (Provider $provider) {
+    fakeItemUpdate($provider);
+
+    $payload = Item::update(ItemData::make(['id' => 1542, 'tax' => ItemTax::REDUCED])->additional(['order' => 2]))->getPayload();
+
+    match ($provider) {
+        Provider::VENDUS => expect($payload->has('taxes'))->toBeFalse(),
+        Provider::MOLONI => expect($payload->get('taxes')[0]['order'])->toBe(2),
+    };
+})->with('providers');
+
+it('sends the tax cumulative from the additional data', function (Provider $provider) {
+    fakeItemUpdate($provider);
+
+    $payload = Item::update(ItemData::make(['id' => 1542, 'tax' => ItemTax::REDUCED])->additional(['cumulative' => 1]))->getPayload();
+
+    match ($provider) {
+        Provider::VENDUS => expect($payload->has('taxes'))->toBeFalse(),
+        Provider::MOLONI => expect($payload->get('taxes')[0]['cumulative'])->toBe(1),
+    };
+})->with('providers');

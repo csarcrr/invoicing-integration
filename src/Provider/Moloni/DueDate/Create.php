@@ -70,6 +70,6 @@ class Create extends DueDate implements ShouldCreateDueDate
 
     protected function buildDiscount(): void
     {
-        $this->payload->put('associated_discount', 0);
+        $this->payload->put('associated_discount', $this->data->getAdditionalData()['associated_discount'] ?? 0);
     }
 }

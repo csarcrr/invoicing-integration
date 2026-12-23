@@ -185,6 +185,29 @@ test('records the credit note payments as a refund', function (Provider $provide
     };
 })->with('providers');
 
+test('records the refund on the credit note date from the additional data', function (Provider $provider) {
+    fakeProviderPaymentMethods($provider);
+    Http::fake(['*paymentReturns/insert*' => mockResponse(['valid' => 1, 'document_id' => 654321])]);
+    Http::fake(mockResponse(fixtures()->response()->invoice()->files('full')));
+
+    Invoice::create(InvoiceData::make([
+        'type' => InvoiceType::CreditNote,
+        'items' => [ItemData::from([
+            'reference' => 'reference-1',
+            'price' => 1000,
+            'relatedDocument' => RelatedDocumentReferenceData::from(['documentId' => '111111', 'row' => 1]),
+        ])],
+        'payments' => [PaymentData::from(['method' => PaymentMethod::MONEY, 'amount' => 1000])],
+        'creditNoteReason' => 'Broken product',
+    ])->additional(['date' => '2026-12-01']))->execute();
+
+    match ($provider) {
+        Provider::VENDUS => Http::assertNotSent(fn (Request $request) => Str::contains($request->url(), 'paymentReturns')),
+        Provider::MOLONI => Http::assertSent(fn (Request $request) => Str::contains($request->url(), '/v1/paymentReturns/insert')
+            && $request['date'] === '2026-12-01'),
+    };
+})->with('providers');
+
 test('does not record a refund for a credit note without payments', function (Provider $provider) {
     Http::fake(mockResponse(fixtures()->response()->invoice()->files('full')));
 

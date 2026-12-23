@@ -108,7 +108,7 @@ class Create extends Invoice implements ShouldCreateInvoice
         }
 
         $id = (new CreatePaymentReturn([
-            'date' => Carbon::now()->toDateString(),
+            'date' => $this->payload->get('date'),
             'document_set_id' => $this->payload->get('document_set_id'),
             'customer_id' => $this->payload->get('customer_id'),
             'net_value' => $this->documentTotal(),
@@ -155,7 +155,7 @@ class Create extends Invoice implements ShouldCreateInvoice
 
     protected function buildDocument(): void
     {
-        $this->payload->put('date', Carbon::now()->toDateString());
+        $this->payload->put('date', $this->data->getAdditionalData()['date'] ?? Carbon::now()->toDateString());
         $this->payload->put('document_set_id', (new FindDocumentSeries)->execute()->getDefaultId());
         $this->payload->put('status', $this->draft ? 0 : 1);
     }
@@ -333,7 +333,7 @@ class Create extends Invoice implements ShouldCreateInvoice
 
             return [
                 'payment_method_id' => (int) $id,
-                'date' => Carbon::now()->toDateString(),
+                'date' => $payment->getAdditionalData()['date'] ?? Carbon::now()->toDateString(),
                 'value' => ($payment->amount ?? 0) / 100,
             ];
         });
@@ -401,7 +401,7 @@ class Create extends Invoice implements ShouldCreateInvoice
     protected function buildDueDate(): void
     {
         if ($this->data->type !== InvoiceType::Receipt) {
-            $this->payload->put('expiration_date', Carbon::now()->toDateString());
+            $this->payload->put('expiration_date', $this->data->getAdditionalData()['expiration_date'] ?? Carbon::now()->toDateString());
         }
 
         if (! ($this->data->dueDate instanceof DueDateTerm)) {

@@ -70,5 +70,6 @@ Moloni only replaces whole products, so an update makes two requests: `products/
 > Moloni does not document `visibility_id` as a `products/update` parameter. The package relies on Moloni accepting it, which was confirmed against the API, but Moloni can change this without notice.
 - **`price`:** stays gross in `ItemData`. The net price is calculated with the new tax, or with the current tax when `tax` is not set.
 - **`tax` without `price`:** the gross price stays the same and the net price is recalculated. `ItemTax::EXEMPT` replaces the tax with the configured 0% exempt tax.
+- **Tax line:** when `tax` is set, the tax line's `order` and `cumulative` are sent as `0` when not set. Set them with `->additional(['order' => 0, 'cumulative' => 0])` on `ItemData`.
 - **`tax` other than `EXEMPT`:** clears the exemption reason, unless you set a new one. An unconfigured tax throws `CouldNotGetTaxIdException` before any request.
 - **Products with several taxes:** the gross price is derived from the first tax only.

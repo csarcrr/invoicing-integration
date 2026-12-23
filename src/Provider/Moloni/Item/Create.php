@@ -144,7 +144,7 @@ class Create extends Item implements ShouldCreateItem
     protected function buildStock(): void
     {
         $this->payload->put('has_stock', ($this->data->controlStock ?? true) ? 1 : 0);
-        $this->payload->put('stock', 0);
+        $this->payload->put('stock', $this->data->getAdditionalData()['stock'] ?? 0);
     }
 
     protected function buildEnabled(): void
@@ -163,11 +163,13 @@ class Create extends Item implements ShouldCreateItem
             return;
         }
 
+        $additionalData = $this->data->getAdditionalData();
+
         $this->payload->put('taxes', [[
             'tax_id' => $tax['id'],
             'value' => $tax['rate'],
-            'order' => 0,
-            'cumulative' => 0,
+            'order' => $additionalData['order'] ?? 0,
+            'cumulative' => $additionalData['cumulative'] ?? 0,
         ]]);
     }
 

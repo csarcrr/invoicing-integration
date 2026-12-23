@@ -37,7 +37,7 @@ The request is sent to `maturityDates/insert`:
 | `name`        | `name`       |
 | `days`        | `days`       |
 
-`associated_discount` is always sent as `0`.
+`associated_discount` is sent as `0` when not set. Set it with `->additional(['associated_discount' => 5])` on `DueDateData`.
 
 The returned `maturity_date_id` is set as `id`. Other response fields are available through `getAdditionalData()`.
 
