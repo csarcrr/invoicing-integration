@@ -53,7 +53,7 @@ class InvoicingIntegrationServiceProvider extends PackageServiceProvider
                     : null);
 
             throw_if(
-                $validationErrors->isNotEmpty() && ! $validationErrors->contains(null),
+                $validationErrors->count() > 0 && ! $validationErrors->contains(null),
                 RequestFailedException::class,
                 $validationErrors->implode('; ')
             );
