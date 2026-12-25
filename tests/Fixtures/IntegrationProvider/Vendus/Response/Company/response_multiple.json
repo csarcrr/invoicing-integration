@@ -1,0 +1,15 @@
+{
+    "id": 5,
+    "company": "Empresa Demonstração",
+    "address": "Av. José Malhoa, n 2",
+    "postal_code": "1070-325",
+    "city": "Lisboa",
+    "email": "demo@example.com",
+    "tax_id": "NOR",
+    "tax_exemption": "",
+    "tax_exemption_law": "",
+    "url": "demo.vendus.pt",
+    "fiscal_id": "508252252",
+    "phone": "210192029",
+    "country": "Portugal"
+}

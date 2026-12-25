@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `PaymentMethod::create()` on Vendus. The Vendus-only fields `change` and `status`, and a `type` code with no `PaymentMethod` case, are read from additional data.
 - `Tax::find()` on Vendus. Vendus identifies a tax by its code, so `id` is `null` and the code is kept in additional data as `id`.
+- `Company::find()` on Vendus, which returns the account the API key belongs to.
 - Moloni provider. Both Vendus and Moloni are supported; see the Moloni configuration page in the docs.
 - `DueDate::find()` on Vendus. Vendus has no due date ID, so `id` is `null` and the provider key (`now`, `30`, ...) is kept in additional data as `key`; `now` maps to `0` days.
 - `Unit::create()` to create a measurement unit on Moloni and Vendus. `shortName` is sent to Moloni only.

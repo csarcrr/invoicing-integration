@@ -76,7 +76,7 @@ Features for listing the companies the provider user has access to.
 
 |                | Vendus | Moloni | Invoice Express |
 | -------------- | ------------ | ------ | --------------- |
-| List Companies | ❌           | ✅     | ❌              |
+| List Companies | ✅           | ✅     | ❌              |
 
 ## Tax Management
 

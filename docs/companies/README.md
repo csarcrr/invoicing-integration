@@ -24,6 +24,6 @@ foreach ($companies as $company) {
 
 | Operation      | Vendus | Moloni | Invoice Express |
 | -------------- | ------------ | ------ | --------------- |
-| Find Companies | ❌           | ✅     | ❌              |
+| Find Companies | ✅           | ✅     | ❌              |
 
-On Vendus `Company::find()` throws `OperationNotSupportedException`: a Vendus API key belongs to a single account.
+A Vendus API key belongs to a single account, so on Vendus `Company::find()` returns one company.

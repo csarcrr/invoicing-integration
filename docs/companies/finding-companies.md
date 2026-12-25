@@ -31,7 +31,15 @@ The request is sent to `companies/getAll`. It does not depend on the configured 
 
 ## Vendus
 
-Not supported: `Company::find()` throws `OperationNotSupportedException`.
+The request is sent to `GET account`. A Vendus API key belongs to a single account, so the list holds one company, mapped as:
+
+| Vendus field | `CompanyData` |
+| ------------ | ------------- |
+| `id`         | `id`          |
+| `company`    | `name`        |
+| `fiscal_id`  | `vat`         |
+
+The other response fields, such as `address`, `city` and `email`, are available through `getAdditionalData()`. When Vendus reports no data, `get()` is empty.
 
 ## Reference
 

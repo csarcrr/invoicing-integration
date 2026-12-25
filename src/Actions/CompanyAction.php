@@ -7,8 +7,8 @@ namespace CsarCrr\InvoicingIntegration\Actions;
 use CsarCrr\InvoicingIntegration\Configuration\ProviderConfigurationService;
 use CsarCrr\InvoicingIntegration\Contracts\IntegrationProvider\Company\ShouldFindCompany;
 use CsarCrr\InvoicingIntegration\Enums\Provider;
-use CsarCrr\InvoicingIntegration\Exceptions\Providers\OperationNotSupportedException;
 use CsarCrr\InvoicingIntegration\Provider\Moloni\Company\Find;
+use CsarCrr\InvoicingIntegration\Provider\Vendus\Company\Find as VendusFind;
 
 final class CompanyAction
 {
@@ -19,7 +19,7 @@ final class CompanyAction
     public function find(): ShouldFindCompany
     {
         return match ($this->provider->getProvider()) {
-            Provider::VENDUS => throw new OperationNotSupportedException,
+            Provider::VENDUS => new VendusFind,
             Provider::MOLONI => new Find,
         };
     }

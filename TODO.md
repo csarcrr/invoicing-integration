@@ -12,8 +12,6 @@
 
 Operations one provider supports and the other does not expose yet.
 
-- Vendus has an endpoint, the package does not use it yet:
-    - `Company::find`: `GET /account` (`providers-docs/vendus/openapi.json` line 1010), mapping unverified
 - Vendus has no endpoint, so these cannot be implemented until Vendus adds one:
     - `DueDate::create`
     - `Tax::create`

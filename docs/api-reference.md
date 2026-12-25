@@ -300,7 +300,7 @@ use CsarCrr\InvoicingIntegration\Contracts\IntegrationProvider\ItemStock\ShouldM
 
 ## Company (Facade)
 
-Entry point for listing the companies the provider user has access to. Supported on Moloni; Vendus throws `OperationNotSupportedException`.
+Entry point for listing the companies the provider user has access to. Supported on Vendus and Moloni.
 
 ```php
 use CsarCrr\InvoicingIntegration\Facades\Company;
