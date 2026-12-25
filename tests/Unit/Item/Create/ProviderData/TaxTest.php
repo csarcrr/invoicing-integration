@@ -18,9 +18,8 @@ it('sends the price and the tax of a taxed item', function (Provider $provider) 
     ]))->getPayload();
 
     match ($provider) {
-        Provider::CEGID_VENDUS => expect($payload->get('gross_price'))->toBe(24.6)
-            ->and($payload->get('tax_id'))->toBe('NOR')
-            ->and($payload->has('tax_exemption'))->toBeFalse(),
+        Provider::VENDUS => expect($payload->get('prices')['gross'])->toBe(24.6)
+            ->and($payload->get('tax'))->toBe(['id' => 'NOR']),
         Provider::MOLONI => expect($payload->get('price'))->toBe(20.0)
             ->and($payload->get('taxes'))->toBe([[
                 'tax_id' => 1,
@@ -40,8 +39,8 @@ it('sends the price of an exempt item', function (Provider $provider) {
     ]))->getPayload();
 
     match ($provider) {
-        Provider::CEGID_VENDUS => expect($payload->get('gross_price'))->toBe(20)
-            ->and($payload->get('tax_id'))->toBe('ISE'),
+        Provider::VENDUS => expect($payload->get('prices')['gross'])->toBe(20)
+            ->and($payload->get('tax')['id'])->toBe('ISE'),
         Provider::MOLONI => expect($payload->get('price'))->toBe(20.0)
             ->and($payload->get('taxes'))->toBe([[
                 'tax_id' => 5,
@@ -62,3 +61,31 @@ it('fails when the moloni tax is not configured', function (ItemTax $tax) {
         'tax' => $tax,
     ]))->getPayload();
 })->with([ItemTax::NORMAL, ItemTax::EXEMPT])->throws(CouldNotGetTaxIdException::class);
+
+it('sends the tax order from the additional data', function (Provider $provider) {
+    $payload = Item::create(
+        ItemData::make([
+            'category' => CategoryData::make(['id' => 1]),
+            'tax' => ItemTax::NORMAL,
+        ])->additional(['order' => 2])
+    )->getPayload();
+
+    match ($provider) {
+        Provider::VENDUS => expect($payload->has('taxes'))->toBeFalse(),
+        Provider::MOLONI => expect($payload->get('taxes')[0]['order'])->toBe(2),
+    };
+})->with('providers');
+
+it('sends the tax cumulative from the additional data', function (Provider $provider) {
+    $payload = Item::create(
+        ItemData::make([
+            'category' => CategoryData::make(['id' => 1]),
+            'tax' => ItemTax::NORMAL,
+        ])->additional(['cumulative' => 1])
+    )->getPayload();
+
+    match ($provider) {
+        Provider::VENDUS => expect($payload->has('taxes'))->toBeFalse(),
+        Provider::MOLONI => expect($payload->get('taxes')[0]['cumulative'])->toBe(1),
+    };
+})->with('providers');

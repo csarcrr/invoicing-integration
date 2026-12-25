@@ -20,13 +20,13 @@ function fixtures(): Fixtures
 }
 
 dataset('providers', [
-    'vendus' => fn () => cegidVendusProvider(),
+    'vendus' => fn () => vendusProvider(),
     'moloni' => fn () => moloniProvider(),
 ]);
 
-function cegidVendusProvider(): Provider
+function vendusProvider(): Provider
 {
-    mockConfiguration(Provider::CEGID_VENDUS);
+    mockConfiguration(Provider::VENDUS);
 
     return ProviderConfiguration::getProvider();
 }
@@ -39,14 +39,19 @@ function moloniProvider(): Provider
 }
 
 uses(TestCase::class)->in('Unit', 'Feature');
+uses()->beforeEach(fn () => fakeMoloniLookups())->in('Feature');
 
 uses()->group('ClientTestingGroup')->in('Unit/Client', 'Feature/Client');
+uses()->group('CompanyTestingGroup')->in('Unit/Company', 'Feature/Company');
 uses()->group('DueDateTestingGroup')->in('Unit/DueDate', 'Feature/DueDate');
 uses()->group('InvoiceTestingGroup')->in('Unit/Invoice', 'Feature/Invoice');
 uses()->group('ItemTestingGroup')->in('Unit/Item', 'Feature/Item');
 uses()->group('PaymentMethodTestingGroup')->in('Unit/PaymentMethod', 'Feature/PaymentMethod');
+uses()->group('TaxTestingGroup')->in('Unit/Tax', 'Feature/Tax');
+uses()->group('UnitTestingGroup')->in('Unit/Unit', 'Feature/Unit');
+uses()->group('SetupTestingGroup')->in('Feature/Setup');
 uses()->group('ItemStockTestingGroup')->in('Unit/ItemStock', 'Feature/ItemStock');
-uses()->group('ProviderTestingGroup')->in('Unit/Providers', 'Unit/HttpRequestTest.php');
+uses()->group('ProviderTestingGroup')->in('Unit/Providers', 'Feature/HttpRequestTest.php', 'Feature/Providers/RequestAuthenticationTest.php', 'Feature/Providers/Moloni/AuthenticationTest.php', 'Feature/Providers/Moloni/RequestTest.php');
 uses()->group('TraitTestingGroup')->in('Unit/Traits');
 uses()->group('ArchTestingGroup')->in('Arch');
 
@@ -74,25 +79,12 @@ function mockConfiguration(Provider $provider): void
             ],
         ]);
 
-        Http::fake([
-            'api.moloni.pt/v1/grant/*' => mockResponse([
-                'access_token' => 'fresh-access-token',
-                'expires_in' => 3600,
-                'token_type' => 'bearer',
-                'scope' => null,
-                'refresh_token' => 'test-refresh-token',
-            ]),
-            '*documentSets/getAll*' => mockResponse(fixtures()->response()->documentSeries()->files('response_multiple')),
-            '*countries/getAll*' => mockResponse(fixtures()->response()->country()->files('response_multiple')),
-            '*languages/getAll*' => mockResponse(fixtures()->response()->language()->files('response_multiple')),
-        ]);
-
         Cache::put('invoicing_integration_moloni_access_token', [
             'access_token' => 'fresh-access-token',
         ]);
     }
 
-    if ($provider === Provider::CEGID_VENDUS) {
+    if ($provider === Provider::VENDUS) {
         config()->set('invoicing-integration.provider', $provider->value);
         config()->set('invoicing-integration.providers.'.$provider->value, [
             'key' => 'test-api-key',
@@ -112,6 +104,22 @@ function mockConfiguration(Provider $provider): void
     }
 }
 
+function fakeMoloniLookups(): void
+{
+    Http::fake([
+        'api.moloni.pt/v1/grant/*' => mockResponse([
+            'access_token' => 'fresh-access-token',
+            'expires_in' => 3600,
+            'token_type' => 'bearer',
+            'scope' => null,
+            'refresh_token' => 'test-refresh-token',
+        ]),
+        '*documentSets/getAll*' => mockResponse(Fixtures::build(Provider::MOLONI)->response()->documentSeries()->files('response_multiple')),
+        '*countries/getAll*' => mockResponse(Fixtures::build(Provider::MOLONI)->response()->country()->files('response_multiple')),
+        '*languages/getAll*' => mockResponse(Fixtures::build(Provider::MOLONI)->response()->language()->files('response_multiple')),
+    ]);
+}
+
 function fakeProviderPaymentMethods(Provider $provider): void
 {
     if ($provider !== Provider::MOLONI) {
@@ -120,6 +128,17 @@ function fakeProviderPaymentMethods(Provider $provider): void
 
     Http::fake([
         '*paymentMethods/getAll*' => mockResponse(fixtures()->response()->paymentMethod()->files('response_multiple')),
+    ]);
+}
+
+function fakeProviderClientByVat(Provider $provider, array $clients): void
+{
+    if ($provider !== Provider::MOLONI) {
+        return;
+    }
+
+    Http::fake([
+        '*customers/getByVat*' => mockResponse($clients),
     ]);
 }
 
@@ -134,11 +153,11 @@ function fakeProviderDueDates(Provider $provider): void
     ]);
 }
 
-function fakeItemUpdate(Provider $provider, string $currentFixture = 'get'): void
+function fakeItemUpdate(Provider $provider, string $currentFixture = 'fetch'): void
 {
     $update = mockResponse(fixtures()->response()->item()->files('update'));
 
-    if ($provider === Provider::CEGID_VENDUS) {
+    if ($provider === Provider::VENDUS) {
         Http::fake($update);
 
         return;
@@ -147,6 +166,19 @@ function fakeItemUpdate(Provider $provider, string $currentFixture = 'get'): voi
     Http::fakeSequence()
         ->pushResponse(mockResponse(fixtures()->response()->item()->files($currentFixture)))
         ->pushResponse($update);
+}
+
+function fakeItemCreate(Provider $provider, array $changes = []): void
+{
+    if ($provider === Provider::VENDUS) {
+        Http::fake(mockResponse([...fixtures()->response()->item()->files('create'), ...$changes]));
+
+        return;
+    }
+
+    Http::fakeSequence()
+        ->pushResponse(mockResponse(fixtures()->response()->item()->files('create')))
+        ->pushResponse(mockResponse([...fixtures()->response()->item()->files('fetch'), ...$changes]));
 }
 
 function mockResponse(

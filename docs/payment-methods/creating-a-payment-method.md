@@ -14,7 +14,7 @@ $paymentMethod = PaymentMethodData::make([
     'type' => PaymentMethodEnum::MB,
 ]);
 
-$created = PaymentMethod::create($paymentMethod)->execute()->getPaymentMethod();
+$created = PaymentMethod::create($paymentMethod)->execute()->get();
 
 echo $created->id; // provider-assigned ID
 ```
@@ -27,7 +27,7 @@ echo $created->id; // provider-assigned ID
 | `type` | `?PaymentMethod` | `null`  | Kind of payment method                    |
 | `id`   | `?int`           | `null`  | Provider-assigned ID, filled after create |
 
-`PaymentMethodData::make()` throws a `ValidationException` when `name` is missing.
+`PaymentMethodData::make()` throws a `CannotCreateData` exception when `name` is missing.
 
 ## Moloni
 
@@ -44,9 +44,30 @@ Moloni has no flag for `MONEY_TRANSFER` or `CURRENT_ACCOUNT`, so a method create
 
 The returned `payment_method_id` is set as `id`. Other response fields are available through `getAdditionalData()`.
 
-## Cegid Vendus
+## Vendus
 
-Not supported: `PaymentMethod::create()` throws `OperationNotSupportedException`.
+The request is sent to `documents/paymentmethods` with `POST`. The fields are mapped as follows:
+
+| `PaymentMethodData` | Vendus field |
+| ------------------- | ------------ |
+| `name`              | `title`      |
+| `type`              | `type`       |
+
+| `type`            | Vendus `type` |
+| ----------------- | ------------- |
+| `MONEY`           | `NU`          |
+| `MB`              | `CD`          |
+| `CREDIT_CARD`     | `CC`          |
+| `CURRENT_ACCOUNT` | `DNP`         |
+| `MONEY_TRANSFER`  | `TB`          |
+| `null`            | not sent      |
+
+Set the Vendus-only fields with `->additional([...])` on `PaymentMethodData`, using the Vendus field names: `change` (`1` or `0`, whether it allows change) and `status` (`on` or `off`). They are sent only when set. For a Vendus type with no `PaymentMethod` case, leave `type` empty and set the code, for example `->additional(['type' => 'CH'])`. The `type` of `PaymentMethodData` wins when both are set.
+
+The returned payment method is mapped from the response: `id`, `name` from `title` and `type`. The other response fields and the raw Vendus `type` code are available through `getAdditionalData()`.
+
+> [!NOTE]
+> Vendus requires `type`. A payment method sent without it throws `RequestFailedException` with the Vendus error.
 
 ## Error handling
 
@@ -54,7 +75,7 @@ Not supported: `PaymentMethod::create()` throws `OperationNotSupportedException`
 use CsarCrr\InvoicingIntegration\Exceptions\Providers\RequestFailedException;
 
 try {
-    $created = PaymentMethod::create($paymentMethod)->execute()->getPaymentMethod();
+    $created = PaymentMethod::create($paymentMethod)->execute()->get();
 } catch (RequestFailedException $e) {
     Log::error('Payment method creation failed', ['message' => $e->getMessage()]);
 }
