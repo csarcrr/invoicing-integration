@@ -6,6 +6,7 @@ namespace CsarCrr\InvoicingIntegration\Provider\Vendus\Unit;
 
 use CsarCrr\InvoicingIntegration\Contracts\IntegrationProvider\Unit\ShouldFindUnit;
 use CsarCrr\InvoicingIntegration\Data\UnitData;
+use CsarCrr\InvoicingIntegration\Provider\Vendus\WrapsSingleEntries;
 use CsarCrr\InvoicingIntegration\Traits\DetectsNoData;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Http;
@@ -15,6 +16,7 @@ use function collect;
 class Find implements ShouldFindUnit
 {
     use DetectsNoData;
+    use WrapsSingleEntries;
 
     /** @var Collection<int, UnitData> */
     protected Collection $list;
@@ -36,10 +38,11 @@ class Find implements ShouldFindUnit
 
         Http::handleUnwantedFailures($request);
 
-        /** @var array<int, array<string, mixed>> $results */
+        /** @var list<array<string, mixed>>|array<string, mixed> $results */
         $results = $request->json();
 
-        $this->list = collect($results)->map(fn (array $unit) => UnitData::make([
+        $entries = $this->toEntries($results);
+        $this->list = collect($entries)->map(fn (array $unit) => UnitData::make([
             'id' => $unit['id'],
             'name' => $unit['title'],
         ]))->values();

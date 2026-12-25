@@ -7,6 +7,7 @@ namespace CsarCrr\InvoicingIntegration\Provider\Vendus\User;
 use CsarCrr\InvoicingIntegration\Contracts\IntegrationProvider\User\ShouldFindUser;
 use CsarCrr\InvoicingIntegration\Data\UserData;
 use CsarCrr\InvoicingIntegration\Provider\Vendus\User;
+use CsarCrr\InvoicingIntegration\Provider\Vendus\WrapsSingleEntries;
 use CsarCrr\InvoicingIntegration\Traits\DetectsNoData;
 use CsarCrr\InvoicingIntegration\Traits\HasPaginator;
 use Illuminate\Http\Client\Response;
@@ -17,6 +18,7 @@ class Find extends User implements ShouldFindUser
 {
     use DetectsNoData;
     use HasPaginator;
+    use WrapsSingleEntries;
 
     /** @var Collection<string, mixed> */
     protected Collection $payload;
@@ -45,11 +47,12 @@ class Find extends User implements ShouldFindUser
 
         Http::handleUnwantedFailures($response);
 
-        /** @var array<int, array<string, mixed>> $users */
+        /** @var list<array<string, mixed>>|array<string, mixed> $users */
         $users = $response->json();
 
         $this->updatePaginationDetails($response);
-        $this->list = collect($users)->map(fn (array $user) => $this->toUserData($user))->values();
+        $entries = $this->toEntries($users);
+        $this->list = collect($entries)->map(fn (array $user) => $this->toUserData($user))->values();
 
         return $this;
     }

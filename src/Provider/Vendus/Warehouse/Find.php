@@ -7,6 +7,7 @@ namespace CsarCrr\InvoicingIntegration\Provider\Vendus\Warehouse;
 use CsarCrr\InvoicingIntegration\Contracts\IntegrationProvider\Warehouse\ShouldFindWarehouse;
 use CsarCrr\InvoicingIntegration\Data\WarehouseData;
 use CsarCrr\InvoicingIntegration\Provider\Vendus\Warehouse;
+use CsarCrr\InvoicingIntegration\Provider\Vendus\WrapsSingleEntries;
 use CsarCrr\InvoicingIntegration\Traits\DetectsNoData;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Http;
@@ -16,6 +17,7 @@ use function collect;
 class Find extends Warehouse implements ShouldFindWarehouse
 {
     use DetectsNoData;
+    use WrapsSingleEntries;
 
     /** @var Collection<string, mixed> */
     protected Collection $payload;
@@ -43,10 +45,11 @@ class Find extends Warehouse implements ShouldFindWarehouse
 
         Http::handleUnwantedFailures($response);
 
-        /** @var array<int, array<string, mixed>> $results */
+        /** @var list<array<string, mixed>>|array<string, mixed> $results */
         $results = $response->json();
 
-        $this->list = collect($results)->map(fn (array $warehouse) => $this->toWarehouseData($warehouse))->values();
+        $entries = $this->toEntries($results);
+        $this->list = collect($entries)->map(fn (array $warehouse) => $this->toWarehouseData($warehouse))->values();
 
         return $this;
     }

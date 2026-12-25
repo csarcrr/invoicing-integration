@@ -24,6 +24,7 @@ abstract class Invoice extends BaseInvoice
 {
     use ParsesClientData;
     use ParsesItemType;
+    use WrapsSingleEntries;
 
     /**
      * @param  array<string, mixed>  $document
@@ -104,7 +105,7 @@ abstract class Invoice extends BaseInvoice
     }
 
     /**
-     * @param  array<int, array<string, mixed>>  $items
+     * @param  list<array<string, mixed>>|array<string, mixed>  $items
      * @return Collection<int, ItemData>|null
      */
     protected function toItems(array $items): ?Collection
@@ -113,7 +114,9 @@ abstract class Invoice extends BaseInvoice
             return null;
         }
 
-        return collect($items)->map(fn (array $item): ItemData => $this->toLineItem($item))->values();
+        $entries = $this->toEntries($items);
+
+        return collect($entries)->map(fn (array $item): ItemData => $this->toLineItem($item))->values();
     }
 
     /**
@@ -157,7 +160,7 @@ abstract class Invoice extends BaseInvoice
     }
 
     /**
-     * @param  array<int, array<string, mixed>>  $payments
+     * @param  list<array<string, mixed>>|array<string, mixed>  $payments
      * @return Collection<int, PaymentData>|null
      */
     protected function toPayments(array $payments): ?Collection
@@ -166,7 +169,9 @@ abstract class Invoice extends BaseInvoice
             return null;
         }
 
-        return collect($payments)->map(fn (array $payment): PaymentData => $this->toPaymentData($payment))->values();
+        $entries = $this->toEntries($payments);
+
+        return collect($entries)->map(fn (array $payment): PaymentData => $this->toPaymentData($payment))->values();
     }
 
     /**

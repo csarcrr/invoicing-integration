@@ -6,6 +6,7 @@ namespace CsarCrr\InvoicingIntegration\Provider\Vendus\Category;
 
 use CsarCrr\InvoicingIntegration\Contracts\IntegrationProvider\Category\ShouldFindCategory;
 use CsarCrr\InvoicingIntegration\Data\CategoryData;
+use CsarCrr\InvoicingIntegration\Provider\Vendus\WrapsSingleEntries;
 use CsarCrr\InvoicingIntegration\Traits\DetectsNoData;
 use CsarCrr\InvoicingIntegration\Traits\HasPaginator;
 use Illuminate\Http\Client\Response;
@@ -18,6 +19,7 @@ class Find implements ShouldFindCategory
 {
     use DetectsNoData;
     use HasPaginator;
+    use WrapsSingleEntries;
 
     /** @var Collection<string, mixed> */
     protected Collection $payload;
@@ -46,10 +48,11 @@ class Find implements ShouldFindCategory
 
         $this->updatePaginationDetails($request);
 
-        /** @var array<int, array<string, mixed>> $results */
+        /** @var list<array<string, mixed>>|array<string, mixed> $results */
         $results = $request->json();
 
-        $this->list = collect($results)->map(fn (array $category) => CategoryData::make([
+        $entries = $this->toEntries($results);
+        $this->list = collect($entries)->map(fn (array $category) => CategoryData::make([
             'id' => $category['id'],
             'name' => $category['title'],
         ]))->values();

@@ -7,6 +7,7 @@ namespace CsarCrr\InvoicingIntegration\Provider\Vendus\PaymentMethod;
 use CsarCrr\InvoicingIntegration\Contracts\IntegrationProvider\PaymentMethod\ShouldFindPaymentMethod;
 use CsarCrr\InvoicingIntegration\Data\PaymentMethodData;
 use CsarCrr\InvoicingIntegration\Provider\Vendus\PaymentMethod;
+use CsarCrr\InvoicingIntegration\Provider\Vendus\WrapsSingleEntries;
 use CsarCrr\InvoicingIntegration\Traits\DetectsNoData;
 use CsarCrr\InvoicingIntegration\Traits\HasPaginator;
 use Illuminate\Support\Collection;
@@ -18,6 +19,7 @@ class Find extends PaymentMethod implements ShouldFindPaymentMethod
 {
     use DetectsNoData;
     use HasPaginator;
+    use WrapsSingleEntries;
 
     /** @var Collection<string, mixed> */
     protected Collection $payload;
@@ -45,10 +47,11 @@ class Find extends PaymentMethod implements ShouldFindPaymentMethod
 
         Http::handleUnwantedFailures($request);
 
-        /** @var array<int, array<string, mixed>> $results */
+        /** @var list<array<string, mixed>>|array<string, mixed> $results */
         $results = $request->json();
 
-        $this->list = collect($results)->map(fn (array $paymentMethod) => $this->toPaymentMethodData($paymentMethod))->values();
+        $entries = $this->toEntries($results);
+        $this->list = collect($entries)->map(fn (array $paymentMethod) => $this->toPaymentMethodData($paymentMethod))->values();
 
         return $this;
     }
