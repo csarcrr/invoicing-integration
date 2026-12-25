@@ -16,7 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `DueDate::find()` on Vendus. Vendus has no due date ID, so `id` is `null` and the provider key (`now`, `30`, ...) is kept in additional data as `key`; `now` maps to `0` days.
 - `Unit::create()` to create a measurement unit on Moloni and Vendus. `shortName` is sent to Moloni only.
 - `Category::update()` to rename or move a stored category on Moloni and Vendus. `parentId` is sent to Moloni only.
-- `Warehouse::create()` on Vendus, which creates a store.
+- `Warehouse::create()` on Vendus, which creates a store with `type` set to `warehouse`.
 - `DocumentType::find()` and `DocumentTypeData` to list the document types of Moloni and Vendus.
 - `TaxExemption::find()` and `TaxExemptionData` to list the tax exemption reasons stored in the provider.
 - `Warehouse::create()` on Moloni.

@@ -54,6 +54,7 @@ The request is sent to `stores` with `POST`. The fields are mapped as follows:
 | `city`          | `local`            |
 | `postalCode`    | `postalcode`       |
 | `country`       | not sent           |
+| none            | `type`, always `warehouse` |
 
 - `country` is not sent, because the Vendus store request has no country field.
 - The package does not generate a `code`.
@@ -64,6 +65,8 @@ The returned warehouse is mapped from the response: `id` from the response `id`.
 On Vendus, a store is a record tied to the account's subscription, and each store record has a `type`: `store` or `warehouse`. A Vendus warehouse is a store record whose type is `warehouse`. The package calls both a warehouse.
 
 > [!NOTE]
+> The Vendus v1.2 documentation lists `type` on the store responses and on the `GET stores` filter, but not on the `POST stores` request. If Vendus ignores it, the record is created as a `store`. Read `getAdditionalData()['type']` on the returned warehouse to see which type was created.
+>
 > The provider decides whether the account can have another store.
 
 ## Reference

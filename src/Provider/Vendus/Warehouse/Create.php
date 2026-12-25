@@ -63,6 +63,7 @@ class Create extends Warehouse implements ShouldCreateWarehouse
     protected function buildPayload(): void
     {
         $this->payload->put('title', $this->data->name);
+        $this->payload->put('type', 'warehouse');
 
         if (! is_null($this->data->address)) {
             $this->payload->put('address', $this->data->address);

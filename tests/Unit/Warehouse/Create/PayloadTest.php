@@ -26,6 +26,7 @@ it('builds the payload from the warehouse data', function (Provider $provider) {
     match ($provider) {
         Provider::VENDUS => expect($payload)->toBe([
             'title' => 'Armazém Principal',
+            'type' => 'warehouse',
             'address' => 'Rua Nova de Mil Fontes, 35',
             'local' => 'Setúbal',
             'postalcode' => '1100-234',
@@ -44,13 +45,16 @@ it('does not send the country to Vendus', function () {
 
     $payload = Warehouse::create(WarehouseData::make(['name' => 'Loja', 'country' => 'PT']))->getPayload();
 
-    expect($payload->keys()->all())->toBe(['title']);
+    expect($payload->has('country'))->toBeFalse();
 });
 
-it('leaves out the fields that are not set', function () {
+it('leaves out the fields that are not set', function (Provider $provider) {
     $keys = Warehouse::create(WarehouseData::make(['name' => 'Loja']))->getPayload()->keys()->all();
 
-    expect($keys)->toBe(['title']);
+    expect($keys)->toBe(match ($provider) {
+        Provider::VENDUS => ['title', 'type'],
+        Provider::MOLONI => ['title'],
+    });
 })->with('providers');
 
 it('sends the code from the additional data', function (Provider $provider) {
