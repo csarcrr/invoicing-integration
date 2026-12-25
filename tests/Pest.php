@@ -39,6 +39,7 @@ function moloniProvider(): Provider
 }
 
 uses(TestCase::class)->in('Unit', 'Feature');
+uses()->beforeEach(fn () => fakeMoloniLookups())->in('Feature');
 
 uses()->group('ClientTestingGroup')->in('Unit/Client', 'Feature/Client');
 uses()->group('CompanyTestingGroup')->in('Unit/Company', 'Feature/Company');
@@ -78,19 +79,6 @@ function mockConfiguration(Provider $provider): void
             ],
         ]);
 
-        Http::fake([
-            'api.moloni.pt/v1/grant/*' => mockResponse([
-                'access_token' => 'fresh-access-token',
-                'expires_in' => 3600,
-                'token_type' => 'bearer',
-                'scope' => null,
-                'refresh_token' => 'test-refresh-token',
-            ]),
-            '*documentSets/getAll*' => mockResponse(fixtures()->response()->documentSeries()->files('response_multiple')),
-            '*countries/getAll*' => mockResponse(fixtures()->response()->country()->files('response_multiple')),
-            '*languages/getAll*' => mockResponse(fixtures()->response()->language()->files('response_multiple')),
-        ]);
-
         Cache::put('invoicing_integration_moloni_access_token', [
             'access_token' => 'fresh-access-token',
         ]);
@@ -114,6 +102,22 @@ function mockConfiguration(Provider $provider): void
             ],
         ]);
     }
+}
+
+function fakeMoloniLookups(): void
+{
+    Http::fake([
+        'api.moloni.pt/v1/grant/*' => mockResponse([
+            'access_token' => 'fresh-access-token',
+            'expires_in' => 3600,
+            'token_type' => 'bearer',
+            'scope' => null,
+            'refresh_token' => 'test-refresh-token',
+        ]),
+        '*documentSets/getAll*' => mockResponse(Fixtures::build(Provider::MOLONI)->response()->documentSeries()->files('response_multiple')),
+        '*countries/getAll*' => mockResponse(Fixtures::build(Provider::MOLONI)->response()->country()->files('response_multiple')),
+        '*languages/getAll*' => mockResponse(Fixtures::build(Provider::MOLONI)->response()->language()->files('response_multiple')),
+    ]);
 }
 
 function fakeProviderPaymentMethods(Provider $provider): void

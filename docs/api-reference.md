@@ -1400,4 +1400,4 @@ These are thrown when communication with the provider fails or returns an error.
 
 ---
 
-For more details, see the source code in `src/` or the tests in `tests/Unit/Invoice/`.
+For more details, see the source code in `src/` or the tests in `tests/Feature/Invoice/`.

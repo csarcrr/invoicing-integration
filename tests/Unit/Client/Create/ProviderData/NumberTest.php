@@ -7,8 +7,6 @@ use CsarCrr\InvoicingIntegration\Enums\Provider;
 use CsarCrr\InvoicingIntegration\Facades\Client;
 
 it('uses the reference as the number', function (Provider $provider) {
-    fakeProviderDueDates($provider);
-
     $payload = Client::create(ClientData::from([
         'reference' => 'CLIENT-1',
         'name' => 'Alberto Albertino',
@@ -25,8 +23,6 @@ it('uses the reference as the number', function (Provider $provider) {
 })->with('providers');
 
 it('does not use the id as the number when no reference is given', function (Provider $provider) {
-    fakeProviderDueDates($provider);
-
     $payload = Client::create(ClientData::from([
         'id' => 'CLIENT-1',
         'name' => 'Alberto Albertino',

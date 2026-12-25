@@ -37,7 +37,7 @@ it('builds the correct OAuth URL with all four query params', function () {
 });
 
 /**
- * access_token is solved by Pest.php -> mockConfiguration
+ * access_token is solved by Pest.php -> fakeMoloniLookups
  */
 it('caches the token after a successful fetch', function () {
     $config = config('invoicing-integration.providers.'.Provider::MOLONI->value);

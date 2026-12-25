@@ -7,8 +7,6 @@ use CsarCrr\InvoicingIntegration\Enums\Provider;
 use CsarCrr\InvoicingIntegration\Facades\Client;
 
 it('sends the client discount, credit limit and delivery method', function (Provider $provider) {
-    fakeProviderDueDates($provider);
-
     $payload = Client::create(ClientData::from([
         'name' => 'Alberto Albertino',
         'vat' => '223098091',
@@ -30,8 +28,6 @@ it('sends the client discount, credit limit and delivery method', function (Prov
 })->with('providers');
 
 it('does not send the discount, credit limit and delivery method when the client has none', function (Provider $provider) {
-    fakeProviderDueDates($provider);
-
     $payload = Client::create(ClientData::from([
         'name' => 'Alberto Albertino',
         'vat' => '223098091',

@@ -2,18 +2,7 @@
 
 ## Quality of Life
 
-1. Unit tests that fake the lookups a provider class sends while building its payload are a temporary exception. Replace them with a different approach.
-    - Moloni due dates (`maturityDates/getAll`): `tests/Unit/Client/Create/ProviderData/{PayloadTest,DefaultPayDueTest,CommercialTermsTest,CountryTest,LanguageTest,NumberTest}.php`, `tests/Unit/Client/Update/ProviderData/PayloadTest.php`, `tests/Unit/Invoice/Create/ProviderData/DueDateTest.php`
-    - Payment methods: `tests/Unit/Invoice/Create/ProviderData/{PaymentTest,DueDateTest,TypeTest,RelatedDocumentTest}.php`, `tests/Unit/Invoice/Create/ProviderData/CreditNote/CreditNoteReasonTest.php`
-    - Client by VAT: `tests/Unit/Invoice/Create/ProviderData/{ClientTest,TransportTest}.php`
-    - Stored Moloni product (`products/getOne`): `tests/Unit/Item/Update/ProviderData/{PayloadTest,TaxTest}.php`
-    - Moloni country, language, document set and OAuth grant: every Moloni unit test, through `mockConfiguration(Provider::MOLONI)` in `tests/Pest.php`
-    - Tests that assert the lookup itself:
-        - `tests/Unit/Invoice/Create/ProviderData/PaymentTest.php`: "fetches the provider payment methods once per invoice", "only sends payments on document types that accept them"
-        - `tests/Unit/Invoice/Create/ProviderData/DueDateTest.php`: "fetches the provider due dates in a single page", "does not fetch the provider due dates when no due date is set"
-        - `tests/Unit/Item/Update/ProviderData/PayloadTest.php`: "fails when no id is set, without any request", "fails when the unit is not mapped, without any request"
-        - `tests/Unit/Item/Update/ProviderData/TaxTest.php`: "fails when the moloni tax is not configured, without any request"
-2. on Vendus, creating a wharehouse, in nowhere it is getting specified that the type is a wharehouse
+1. on Vendus, creating a wharehouse, in nowhere it is getting specified that the type is a wharehouse
     - https://www.vendus.pt/ws/v1.2/#tag/Stores/paths/~1stores/post
     - this is a problem because, stores in vendus, are registers and these registers are tied to the subscription
         - this means that creating a register will create a new item for the subscription which will not work

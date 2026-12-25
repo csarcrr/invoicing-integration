@@ -7,8 +7,6 @@ use CsarCrr\InvoicingIntegration\Enums\Provider;
 use CsarCrr\InvoicingIntegration\Facades\Client;
 
 it('sends the client payment method, payment day and salesman', function (Provider $provider) {
-    fakeProviderDueDates($provider);
-
     $payload = Client::create(ClientData::from([
         'name' => 'Alberto Albertino',
         'vat' => '223098091',
@@ -30,8 +28,6 @@ it('sends the client payment method, payment day and salesman', function (Provid
 })->with('providers');
 
 it('does not send the payment method, payment day and salesman when the client has none', function (Provider $provider) {
-    fakeProviderDueDates($provider);
-
     $payload = Client::create(ClientData::from([
         'name' => 'Alberto Albertino',
         'vat' => '223098091',
