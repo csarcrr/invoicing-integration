@@ -6,7 +6,7 @@ namespace CsarCrr\InvoicingIntegration\Provider\Vendus\PaymentMethod;
 
 use CsarCrr\InvoicingIntegration\Contracts\IntegrationProvider\PaymentMethod\ShouldFindPaymentMethod;
 use CsarCrr\InvoicingIntegration\Data\PaymentMethodData;
-use CsarCrr\InvoicingIntegration\Enums\PaymentMethod;
+use CsarCrr\InvoicingIntegration\Provider\Vendus\PaymentMethod;
 use CsarCrr\InvoicingIntegration\Traits\DetectsNoData;
 use CsarCrr\InvoicingIntegration\Traits\HasPaginator;
 use Illuminate\Support\Collection;
@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\Http;
 
 use function collect;
 
-class Find implements ShouldFindPaymentMethod
+class Find extends PaymentMethod implements ShouldFindPaymentMethod
 {
     use DetectsNoData;
     use HasPaginator;
@@ -48,11 +48,7 @@ class Find implements ShouldFindPaymentMethod
         /** @var array<int, array<string, mixed>> $results */
         $results = $request->json();
 
-        $this->list = collect($results)->map(fn (array $paymentMethod) => PaymentMethodData::make([
-            'id' => $paymentMethod['id'],
-            'name' => $paymentMethod['title'],
-            'type' => $this->type((string) ($paymentMethod['type'] ?? '')),
-        ]))->values();
+        $this->list = collect($results)->map(fn (array $paymentMethod) => $this->toPaymentMethodData($paymentMethod))->values();
 
         return $this;
     }
@@ -71,17 +67,5 @@ class Find implements ShouldFindPaymentMethod
     public function getPayload(): Collection
     {
         return $this->payload;
-    }
-
-    protected function type(string $type): ?PaymentMethod
-    {
-        return match ($type) {
-            'NU' => PaymentMethod::MONEY,
-            'CD' => PaymentMethod::MB,
-            'CC' => PaymentMethod::CREDIT_CARD,
-            'DNP' => PaymentMethod::CURRENT_ACCOUNT,
-            'TB' => PaymentMethod::MONEY_TRANSFER,
-            default => null,
-        };
     }
 }

@@ -46,7 +46,28 @@ The returned `payment_method_id` is set as `id`. Other response fields are avail
 
 ## Vendus
 
-Not supported: `PaymentMethod::create()` throws `OperationNotSupportedException`.
+The request is sent to `documents/paymentmethods` with `POST`. The fields are mapped as follows:
+
+| `PaymentMethodData` | Vendus field |
+| ------------------- | ------------ |
+| `name`              | `title`      |
+| `type`              | `type`       |
+
+| `type`            | Vendus `type` |
+| ----------------- | ------------- |
+| `MONEY`           | `NU`          |
+| `MB`              | `CD`          |
+| `CREDIT_CARD`     | `CC`          |
+| `CURRENT_ACCOUNT` | `DNP`         |
+| `MONEY_TRANSFER`  | `TB`          |
+| `null`            | not sent      |
+
+Set the Vendus-only fields with `->additional([...])` on `PaymentMethodData`, using the Vendus field names: `change` (`1` or `0`, whether it allows change) and `status` (`on` or `off`). They are sent only when set. For a Vendus type with no `PaymentMethod` case, leave `type` empty and set the code, for example `->additional(['type' => 'CH'])`. The `type` of `PaymentMethodData` wins when both are set.
+
+The returned payment method is mapped from the response: `id`, `name` from `title` and `type`. The other response fields and the raw Vendus `type` code are available through `getAdditionalData()`.
+
+> [!NOTE]
+> Vendus requires `type`. A payment method sent without it throws `RequestFailedException` with the Vendus error.
 
 ## Error handling
 

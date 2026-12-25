@@ -37,9 +37,7 @@ echo $paymentMethod->id; // provider-assigned ID
 
 | Operation             | Vendus | Moloni | Invoice Express |
 | --------------------- | ------------ | ------ | --------------- |
-| Create Payment Method | ❌           | ✅     | ❌              |
+| Create Payment Method | ✅           | ✅     | ❌              |
 | Find Payment Methods  | ✅           | ✅     | ❌              |
-
-On Vendus `PaymentMethod::create()` throws `OperationNotSupportedException`.
 
 On Moloni, invoice payments use these records: each payment is sent with the ID of the first account payment method whose `type` matches its `method`. A payment with no matching record throws `CouldNotGetPaymentMethodIdException`.

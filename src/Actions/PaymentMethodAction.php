@@ -9,7 +9,7 @@ use CsarCrr\InvoicingIntegration\Contracts\IntegrationProvider\PaymentMethod\Sho
 use CsarCrr\InvoicingIntegration\Contracts\IntegrationProvider\PaymentMethod\ShouldFindPaymentMethod;
 use CsarCrr\InvoicingIntegration\Data\PaymentMethodData;
 use CsarCrr\InvoicingIntegration\Enums\Provider;
-use CsarCrr\InvoicingIntegration\Exceptions\Providers\OperationNotSupportedException;
+use CsarCrr\InvoicingIntegration\Provider\Vendus\PaymentMethod\Create as VendusCreate;
 use CsarCrr\InvoicingIntegration\Provider\Vendus\PaymentMethod\Find as VendusFind;
 use CsarCrr\InvoicingIntegration\Provider\Moloni\PaymentMethod\Create;
 use CsarCrr\InvoicingIntegration\Provider\Moloni\PaymentMethod\Find;
@@ -26,7 +26,7 @@ final class PaymentMethodAction
     public function create(PaymentMethodData $paymentMethod): ShouldCreatePaymentMethod
     {
         return match ($this->provider->getProvider()) {
-            Provider::VENDUS => throw new OperationNotSupportedException,
+            Provider::VENDUS => new VendusCreate($paymentMethod),
             Provider::MOLONI => new Create($paymentMethod),
         };
     }

@@ -596,7 +596,7 @@ use CsarCrr\InvoicingIntegration\Contracts\IntegrationProvider\Category\ShouldUp
 
 ## PaymentMethod (Facade)
 
-Entry point for managing the payment methods stored in the provider. `find()` is supported on Vendus and Moloni; `create()` is supported on Moloni, and Vendus throws `OperationNotSupportedException`. Not to be confused with the [`PaymentMethod` enum](#paymentmethod).
+Entry point for managing the payment methods stored in the provider. `find()` and `create()` are supported on Vendus and Moloni. Not to be confused with the [`PaymentMethod` enum](#paymentmethod).
 
 ```php
 use CsarCrr\InvoicingIntegration\Facades\PaymentMethod;

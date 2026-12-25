@@ -6,16 +6,10 @@ use CsarCrr\InvoicingIntegration\Contracts\IntegrationProvider\PaymentMethod\Sho
 use CsarCrr\InvoicingIntegration\Contracts\IntegrationProvider\PaymentMethod\ShouldFindPaymentMethod;
 use CsarCrr\InvoicingIntegration\Data\PaymentMethodData;
 use CsarCrr\InvoicingIntegration\Enums\Provider;
-use CsarCrr\InvoicingIntegration\Exceptions\Providers\OperationNotSupportedException;
 use CsarCrr\InvoicingIntegration\Facades\PaymentMethod;
 
-it('is an instance of the correct when creating a payment method', function (Provider $provider) {
-    $create = fn () => PaymentMethod::create(PaymentMethodData::make(['name' => 'Multibanco']));
-
-    match ($provider) {
-        Provider::VENDUS => expect($create)->toThrow(OperationNotSupportedException::class),
-        Provider::MOLONI => expect($create())->toBeInstanceOf(ShouldCreatePaymentMethod::class),
-    };
+it('is an instance of the correct when creating a payment method', function () {
+    expect(PaymentMethod::create(PaymentMethodData::make(['name' => 'Multibanco'])))->toBeInstanceOf(ShouldCreatePaymentMethod::class);
 })->with('providers');
 
 it('is an instance of the correct when finding payment methods', function (Provider $provider) {
