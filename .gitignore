@@ -31,6 +31,8 @@ testbench.yaml
 .DS_Store
 /.claude/agent-memory
 
+/graft/
+
 # project related
 *.env
 .php-version
