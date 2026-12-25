@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\Facade;
 /**
  * @method static ShouldFindDocumentType find(?LanguageData $language = null)
  *
- * @see \CsarCrr\InvoicingIntegration\Actions\DocumentTypeAction
+ * @see DocumentTypeAction
  */
 class DocumentType extends Facade
 {

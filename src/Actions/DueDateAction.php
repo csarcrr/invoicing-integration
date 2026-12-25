@@ -10,9 +10,9 @@ use CsarCrr\InvoicingIntegration\Contracts\IntegrationProvider\DueDate\ShouldFin
 use CsarCrr\InvoicingIntegration\Data\DueDateData;
 use CsarCrr\InvoicingIntegration\Enums\Provider;
 use CsarCrr\InvoicingIntegration\Exceptions\Providers\OperationNotSupportedException;
-use CsarCrr\InvoicingIntegration\Provider\Vendus\DueDate\Find as VendusFind;
 use CsarCrr\InvoicingIntegration\Provider\Moloni\DueDate\Create as MoloniCreate;
 use CsarCrr\InvoicingIntegration\Provider\Moloni\DueDate\Find as MoloniFind;
+use CsarCrr\InvoicingIntegration\Provider\Vendus\DueDate\Find as VendusFind;
 
 final class DueDateAction
 {

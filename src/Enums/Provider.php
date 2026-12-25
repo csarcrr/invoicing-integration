@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace CsarCrr\InvoicingIntegration\Enums;
 
-use CsarCrr\InvoicingIntegration\Enums\Providers\SupportedVendusProperties;
 use CsarCrr\InvoicingIntegration\Enums\Providers\SupportedMoloniProperties;
+use CsarCrr\InvoicingIntegration\Enums\Providers\SupportedVendusProperties;
 
 enum Provider: string
 {

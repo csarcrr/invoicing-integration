@@ -9,6 +9,4 @@ use CsarCrr\InvoicingIntegration\Data\DueDateData;
 /**
  * @extends Base<DueDateData>
  */
-class DueDate extends Base
-{
-}
+class DueDate extends Base {}
