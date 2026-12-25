@@ -8,8 +8,8 @@ use CsarCrr\InvoicingIntegration\Configuration\ProviderConfigurationService;
 use CsarCrr\InvoicingIntegration\Contracts\IntegrationProvider\DocumentType\ShouldFindDocumentType;
 use CsarCrr\InvoicingIntegration\Data\LanguageData;
 use CsarCrr\InvoicingIntegration\Enums\Provider;
-use CsarCrr\InvoicingIntegration\Provider\Vendus\DocumentType\Find as VendusFind;
 use CsarCrr\InvoicingIntegration\Provider\Moloni\DocumentType\Find as MoloniFind;
+use CsarCrr\InvoicingIntegration\Provider\Vendus\DocumentType\Find as VendusFind;
 
 final class DocumentTypeAction
 {

@@ -8,8 +8,8 @@ use CsarCrr\InvoicingIntegration\Configuration\ProviderConfigurationService;
 use CsarCrr\InvoicingIntegration\Contracts\IntegrationProvider\ItemStock\ShouldMoveItemStock;
 use CsarCrr\InvoicingIntegration\Data\StockMovementData;
 use CsarCrr\InvoicingIntegration\Enums\Provider;
-use CsarCrr\InvoicingIntegration\Provider\Vendus\ItemStock\Move as VendusMove;
 use CsarCrr\InvoicingIntegration\Provider\Moloni\ItemStock\Move;
+use CsarCrr\InvoicingIntegration\Provider\Vendus\ItemStock\Move as VendusMove;
 
 final class ItemStockAction
 {

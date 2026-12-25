@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\Facade;
 /**
  * @method static ShouldFindTaxExemption find()
  *
- * @see \CsarCrr\InvoicingIntegration\Actions\TaxExemptionAction
+ * @see TaxExemptionAction
  */
 class TaxExemption extends Facade
 {

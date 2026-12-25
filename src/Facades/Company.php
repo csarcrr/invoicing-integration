@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\Facade;
 /**
  * @method static ShouldFindCompany find()
  *
- * @see \CsarCrr\InvoicingIntegration\Actions\CompanyAction
+ * @see CompanyAction
  */
 class Company extends Facade
 {

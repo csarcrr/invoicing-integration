@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\Facade;
  * @method static ShouldCreateTax create(TaxData $tax)
  * @method static ShouldFindTax find()
  *
- * @see \CsarCrr\InvoicingIntegration\Actions\TaxAction
+ * @see TaxAction
  */
 class Tax extends Facade
 {

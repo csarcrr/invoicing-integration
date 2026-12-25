@@ -18,7 +18,7 @@ use Illuminate\Support\Facades\Facade;
  * @method static ShouldFindCategory find(?CategoryData $category = null)
  * @method static ShouldUpdateCategory update(CategoryData $category)
  *
- * @see \CsarCrr\InvoicingIntegration\Actions\CategoryAction
+ * @see CategoryAction
  */
 class Category extends Facade
 {

@@ -9,6 +9,4 @@ use CsarCrr\InvoicingIntegration\Data\TaxData;
 /**
  * @extends Base<TaxData>
  */
-class Tax extends Base
-{
-}
+class Tax extends Base {}

@@ -20,7 +20,7 @@ use Illuminate\Support\Facades\Facade;
  * @method static ShouldFetchItem fetch(ItemData $item)
  * @method static ShouldFindItem find(?ItemData $item = null)
  *
- * @see \CsarCrr\InvoicingIntegration\Actions\ItemAction
+ * @see ItemAction
  */
 class Item extends Facade
 {
