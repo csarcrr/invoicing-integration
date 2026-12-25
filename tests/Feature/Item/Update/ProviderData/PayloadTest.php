@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 use CsarCrr\InvoicingIntegration\Data\CategoryData;
 use CsarCrr\InvoicingIntegration\Data\ItemData;
+use CsarCrr\InvoicingIntegration\Data\ItemStockData;
+use CsarCrr\InvoicingIntegration\Data\ItemSupplierData;
 use CsarCrr\InvoicingIntegration\Enums\ItemType;
 use CsarCrr\InvoicingIntegration\Enums\Provider;
+use CsarCrr\InvoicingIntegration\Enums\StockCategory;
 use CsarCrr\InvoicingIntegration\Enums\Unit;
 use CsarCrr\InvoicingIntegration\Exceptions\Providers\Vendus\CouldNotGetUnitIdException as VendusCouldNotGetUnitIdException;
 use CsarCrr\InvoicingIntegration\Exceptions\Providers\Moloni\CouldNotGetUnitIdException as MoloniCouldNotGetUnitIdException;
@@ -202,4 +205,40 @@ it('fails when no id is set, without any request', function (Provider $provider)
         ->toThrow(InvalidArgumentException::class, 'Item ID is required.');
 
     Http::assertNothingSent();
+})->with('providers');
+
+it('sends the stock category and the minimum stock', function (Provider $provider) {
+    fakeItemUpdate($provider);
+
+    $payload = Item::update(ItemData::make([
+        'id' => 1542,
+        'stockCategory' => StockCategory::FinishedProduct,
+        'minimumStock' => 3,
+        'stock' => [ItemStockData::make(['warehouseId' => 1, 'quantity' => 40])],
+    ]))->getPayload();
+
+    match ($provider) {
+        Provider::VENDUS => expect($payload->get('stock'))->toBe([
+            'type' => 'A',
+            'stores' => [['id' => 1, 'stock_alert' => 3]],
+        ]),
+        Provider::MOLONI => expect($payload->get('at_product_category'))->toBe('A')
+            ->and($payload->get('minimum_stock'))->toBe(3),
+    };
+})->with('providers');
+
+it('sends the item supplier and cost', function (Provider $provider) {
+    fakeItemUpdate($provider);
+
+    $payload = Item::update(ItemData::make([
+        'id' => 1542,
+        'suppliers' => [ItemSupplierData::make(['supplierId' => 7, 'cost' => 950, 'reference' => 11])],
+    ]))->getPayload();
+
+    match ($provider) {
+        Provider::VENDUS => expect($payload->toArray())->toBe(['prices' => ['supply' => 9.5], 'supplier_code' => 11]),
+        Provider::MOLONI => expect($payload->get('suppliers'))->toBe([
+            ['supplier_id' => 7, 'cost_price' => 9.5, 'reference' => 11],
+        ]),
+    };
 })->with('providers');

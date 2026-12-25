@@ -6,12 +6,16 @@ namespace CsarCrr\InvoicingIntegration\Provider\Vendus;
 
 use CsarCrr\InvoicingIntegration\Data\CategoryData;
 use CsarCrr\InvoicingIntegration\Data\ItemData;
-use CsarCrr\InvoicingIntegration\Enums\ItemType;
+use CsarCrr\InvoicingIntegration\Data\ItemStockData;
+use CsarCrr\InvoicingIntegration\Data\ItemSupplierData;
+use CsarCrr\InvoicingIntegration\Enums\StockCategory;
 use CsarCrr\InvoicingIntegration\Enums\Tax\ItemTax;
 use CsarCrr\InvoicingIntegration\Provider\Item as BaseItem;
 
 abstract class Item extends BaseItem
 {
+    use ParsesItemType;
+
     /**
      * @param  array<string, mixed>  $item
      */
@@ -32,24 +36,56 @@ abstract class Item extends BaseItem
             'unit' => $this->toUnit($item['unit_id'] ?? null),
             'controlStock' => (bool) ($item['stock']['control'] ?? true),
             'enabled' => $this->toEnabled($item['status'] ?? null),
-            'type' => match ($item['type_id'] ?? null) {
-                'P' => ItemType::Product,
-                'S' => ItemType::Service,
-                'O' => ItemType::Other,
-                'I' => ItemType::Tax,
-                'E' => ItemType::SpecialTax,
-                default => null,
-            },
+            'type' => $this->toItemType($item['type_id'] ?? null),
             'tax' => $tax,
             'taxExemptionReason' => $exemptionReason,
             'taxExemptionLaw' => $exemptionReason ? (($item['tax']['exemption_law'] ?? '') ?: null) : null,
             'price' => isset($item['prices']['gross']) ? $this->toCents((float) $item['prices']['gross']) : null,
-            'stock' => array_map(fn (array $store) => [
-                'itemId' => $id,
-                'warehouseId' => $store['store_id'],
-                'quantity' => $store['stock'],
-            ], $item['stock']['stores'] ?? []),
+            'stock' => $this->toItemStocks($id, $item['stock']['stores'] ?? []),
+            'stockCategory' => StockCategory::tryFrom($item['stock']['type'] ?? ''),
+            'suppliers' => $this->toItemSuppliers($item),
         ]);
+    }
+
+    /**
+     * @param  array<int, array<string, mixed>>  $stores
+     * @return array<int, ItemStockData>
+     */
+    protected function toItemStocks(?int $itemId, array $stores): array
+    {
+        return array_map(fn (array $store): ItemStockData => ItemStockData::make([
+            'itemId' => $itemId,
+            'warehouseId' => $store['store_id'],
+            'quantity' => $store['stock'],
+        ])->additional(collect($store)->except(['store_id', 'stock'])->toArray()), $stores);
+    }
+
+    /**
+     * @param  array<string, mixed>  $item
+     * @return array<int, ItemSupplierData>
+     */
+    protected function toItemSuppliers(array $item): array
+    {
+        $supplierCode = ($item['supplier_code'] ?? null) ?: null;
+        $cost = $this->toCents((float) ($item['prices']['supply'] ?? 0)) ?: null;
+
+        if (is_null($supplierCode) && is_null($cost)) {
+            return [];
+        }
+
+        return [ItemSupplierData::make(['cost' => $cost, 'reference' => $supplierCode])];
+    }
+
+    protected function itemSupplier(): ?ItemSupplierData
+    {
+        return $this->data->suppliers?->first();
+    }
+
+    protected function supplyPrice(): ?float
+    {
+        $cost = $this->itemSupplier()?->cost;
+
+        return is_null($cost) ? null : (float) ($cost / 100);
     }
 
     protected function toEnabled(?string $status): ?bool

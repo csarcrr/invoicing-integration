@@ -24,7 +24,8 @@ it('defaults every field to null', function () {
         ->and($movement->quantity)->toBeNull()
         ->and($movement->date)->toBeNull()
         ->and($movement->warehouseId)->toBeNull()
-        ->and($movement->notes)->toBeNull();
+        ->and($movement->notes)->toBeNull()
+        ->and($movement->destinationWarehouseId)->toBeNull();
 });
 
 it('keeps the item stock quantity as int or float', function (int|float $quantity) {
@@ -32,3 +33,9 @@ it('keeps the item stock quantity as int or float', function (int|float $quantit
 
     expect($stock->quantity)->toBe($quantity);
 })->with([42, 42.5]);
+
+it('accepts an item stock without an item id', function () {
+    $stock = ItemStockData::make(['warehouseId' => 1, 'quantity' => 2]);
+
+    expect($stock->itemId)->toBeNull();
+});

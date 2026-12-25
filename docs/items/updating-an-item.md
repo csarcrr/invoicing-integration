@@ -33,7 +33,7 @@ $item = Item::update(ItemData::make([
 
 ## Stock
 
-Stock quantities cannot change here: `stock` and `quantity` are ignored. Use [Moving Stock](../item-stocks/moving-stock.md). `controlStock` can change.
+Stock quantities cannot change here: `quantity` and the quantities in `stock` are ignored. Use [Moving Stock](../item-stocks/moving-stock.md). `controlStock`, `stockCategory` and `minimumStock` can change. On Vendus, `minimumStock` is set per warehouse: pass the warehouses in `stock`, for example `ItemStockData::make(['warehouseId' => 3, 'quantity' => 0])`.
 
 ## Tax exemption
 
@@ -55,6 +55,9 @@ Stock quantities cannot change here: `stock` and `quantity` are ignored. Use [Mo
 | `taxExemptionLaw`    | `tax.exemption_law` | Ignored                   |
 | `category`           | `category_id`       | `category_id`             |
 | `unit`               | `unit_id`           | `unit_id`                 |
+| `stockCategory`      | `stock.type`        | `at_product_category`     |
+| `minimumStock`       | `stock.stores[].stock_alert` | `minimum_stock`  |
+| `suppliers`          | `prices.supply`, `supplier_code` | `suppliers`  |
 | `controlStock`       | `stock.control`     | `has_stock`               |
 | `enabled`            | `status`            | `visibility_id`, see below |
 
@@ -62,12 +65,13 @@ An unmapped `unit` throws `CouldNotGetUnitIdException`.
 
 ## Moloni behaviour
 
-Moloni only replaces whole products, so an update makes two requests: `products/getOne` with `with_invisible=1`, then `products/update` with your fields merged over the current values. Stock and warehouses are not sent. Moloni answers an unknown `product_id` with an empty response, so the package throws `RequestFailedException` with the message `Item not found.` and sends no update.
+Moloni only replaces whole products, so an update makes two requests: `products/getOne` with `with_invisible=1`, then `products/update` with your fields merged over the current values. Stock quantities and warehouses are not sent. Moloni answers an unknown `product_id` with an empty response, so the package throws `RequestFailedException` with the message `Item not found.` and sends no update.
 
 - **`enabled`:** sent as `visibility_id`, `1` for `true` and `0` for `false`. When `enabled` is not set, the current `visibility_id` is sent back unchanged, so a hidden product stays hidden.
 
 > [!WARNING]
 > Moloni does not document `visibility_id` as a `products/update` parameter. The package relies on Moloni accepting it, which was confirmed against the API, but Moloni can change this without notice.
+- **`suppliers`:** when not set, the current suppliers are kept. On Moloni the list replaces every supplier of the item, and an empty list removes them. On Vendus only the first entry is sent, and an empty list changes nothing.
 - **`price`:** stays gross in `ItemData`. The net price is calculated with the new tax, or with the current tax when `tax` is not set.
 - **`tax` without `price`:** the gross price stays the same and the net price is recalculated. `ItemTax::EXEMPT` replaces the tax with the configured 0% exempt tax.
 - **Tax line:** when `tax` is set, the tax line's `order` and `cumulative` are sent as `0` when not set. Set them with `->additional(['order' => 0, 'cumulative' => 0])` on `ItemData`.

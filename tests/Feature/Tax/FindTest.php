@@ -87,3 +87,15 @@ test('returns an empty list when the provider has no taxes', function (Provider 
 
     expect(Tax::find()->execute()->get())->toBeEmpty();
 })->with('providers');
+
+test('sends the request for the hidden taxes', function (Provider $provider) {
+    Http::fake(mockResponse([]));
+
+    Tax::find()->withHidden()->execute();
+
+    Http::assertSent(fn (Request $request) => match ($provider) {
+        Provider::VENDUS => Str::endsWith($request->url(), '/taxes?all=yes'),
+        Provider::MOLONI => Str::contains($request->url(), 'taxes/getAll')
+            && Str::contains($request->body(), 'with_invisible=1'),
+    });
+})->with('providers');

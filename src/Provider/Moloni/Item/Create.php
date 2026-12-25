@@ -6,6 +6,7 @@ namespace CsarCrr\InvoicingIntegration\Provider\Moloni\Item;
 
 use CsarCrr\InvoicingIntegration\Contracts\IntegrationProvider\Item\ShouldCreateItem;
 use CsarCrr\InvoicingIntegration\Data\ItemData;
+use CsarCrr\InvoicingIntegration\Data\ItemStockData;
 use CsarCrr\InvoicingIntegration\Enums\ItemType;
 use CsarCrr\InvoicingIntegration\Exceptions\Providers\Moloni\CouldNotGetTaxIdException;
 use CsarCrr\InvoicingIntegration\Exceptions\Providers\Moloni\CouldNotGetUnitIdException;
@@ -72,6 +73,10 @@ class Create extends Item implements ShouldCreateItem
         $this->buildCategory();
         $this->buildUnit();
         $this->buildStock();
+        $this->buildStockCategory();
+        $this->buildMinimumStock();
+        $this->buildWarehouses();
+        $this->buildSuppliers();
         $this->buildEnabled();
         $this->buildTax();
         $this->buildExemptionReason();
@@ -145,6 +150,51 @@ class Create extends Item implements ShouldCreateItem
     {
         $this->payload->put('has_stock', ($this->data->controlStock ?? true) ? 1 : 0);
         $this->payload->put('stock', $this->data->getAdditionalData()['stock'] ?? 0);
+    }
+
+    protected function buildStockCategory(): void
+    {
+        $category = $this->data->stockCategory->value ?? $this->data->getAdditionalData()['at_product_category'] ?? null;
+
+        if (is_null($category)) {
+            return;
+        }
+
+        $this->payload->put('at_product_category', $category);
+    }
+
+    protected function buildMinimumStock(): void
+    {
+        if (is_null($this->data->minimumStock)) {
+            return;
+        }
+
+        $this->payload->put('minimum_stock', $this->data->minimumStock);
+    }
+
+    protected function buildWarehouses(): void
+    {
+        if (is_null($this->data->stock) || $this->data->stock->isEmpty()) {
+            return;
+        }
+
+        $warehouses = $this->data->stock->map(fn (ItemStockData $stock): array => [
+            'warehouse_id' => $stock->warehouseId,
+            'stock' => $stock->quantity,
+        ]);
+
+        $this->payload->put('warehouses', $warehouses->values()->toArray());
+    }
+
+    protected function buildSuppliers(): void
+    {
+        $suppliers = $this->suppliersPayload();
+
+        if (is_null($suppliers)) {
+            return;
+        }
+
+        $this->payload->put('suppliers', $suppliers);
     }
 
     protected function buildEnabled(): void

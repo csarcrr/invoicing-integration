@@ -6,9 +6,11 @@ namespace CsarCrr\InvoicingIntegration\Provider\Vendus\Invoice;
 
 use CsarCrr\InvoicingIntegration\Contracts\IntegrationProvider\Invoice\ShouldFetchInvoice;
 use CsarCrr\InvoicingIntegration\Data\InvoiceData;
+use CsarCrr\InvoicingIntegration\Enums\PaymentMethod;
 use CsarCrr\InvoicingIntegration\Enums\Property;
 use CsarCrr\InvoicingIntegration\Enums\Provider;
 use CsarCrr\InvoicingIntegration\Provider\Vendus\Invoice;
+use CsarCrr\InvoicingIntegration\Traits\HasConfig;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Http;
 use InvalidArgumentException;
@@ -19,6 +21,8 @@ use function throw_if;
 
 class Fetch extends Invoice implements ShouldFetchInvoice
 {
+    use HasConfig;
+
     /** @var Collection<string, mixed> */
     protected Collection $payload;
 
@@ -53,6 +57,16 @@ class Fetch extends Invoice implements ShouldFetchInvoice
     public function getPayload(): Collection
     {
         return $this->payload;
+    }
+
+    protected function toPaymentMethod(mixed $paymentId): ?PaymentMethod
+    {
+        /** @var array<string, mixed> $payments */
+        $payments = $this->getConfig()->get('payments', []);
+
+        $method = collect($payments)->search(fn (mixed $configured): bool => (int) $configured === (int) $paymentId);
+
+        return $method === false ? null : PaymentMethod::tryFrom($method);
     }
 
     protected function buildUrl(): void

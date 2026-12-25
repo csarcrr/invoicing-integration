@@ -12,6 +12,16 @@ use function collect;
 
 abstract class Invoice extends BaseInvoice
 {
+    use MapsEmptyStrings;
+
+    /** @var array<int, InvoiceType> */
+    protected array $typesWithAmountDiscount = [
+        InvoiceType::Invoice,
+        InvoiceType::InvoiceReceipt,
+        InvoiceType::InvoiceSimple,
+        InvoiceType::Order,
+    ];
+
     /**
      * @param  array<string, mixed>  $document
      */
@@ -25,7 +35,9 @@ abstract class Invoice extends BaseInvoice
             'total' => $this->toCents($total),
             'totalNet' => $this->toCents($total - (float) ($document['taxes_value'] ?? 0)),
             'atcud' => $this->atcud($document),
-            'type' => InvoiceType::tryFrom($document['document_type']['saft_code'] ?? ''),
+            'type' => InvoiceType::tryFrom($document['document_type']['saft_code'] ?? '') ?? $this->data->type,
+            'reference' => $this->nullWhenEmpty($document['your_reference'] ?? null),
+            'documentSeriesId' => empty($document['document_set_id']) ? null : (int) $document['document_set_id'],
         ])->additional(collect($document)->except($this->supportedProperties)->toArray());
     }
 

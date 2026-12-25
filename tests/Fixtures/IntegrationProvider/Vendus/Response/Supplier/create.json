@@ -1,0 +1,13 @@
+{
+    "id": 1234,
+    "fiscal_id": "508000000",
+    "name": "Acme Supplies",
+    "address": "Rua das Flores, 10",
+    "city": "Porto",
+    "postalcode": "4000-100",
+    "phone": "220000000",
+    "mobile": "910000000",
+    "email": "orders@acme.test",
+    "website": "https://acme.test",
+    "country": "PT"
+}

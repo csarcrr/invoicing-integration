@@ -21,5 +21,7 @@ class WarehouseData extends Data implements DataNeedsValidation
         public ?string $city = null,
         public ?string $postalCode = null,
         public ?string $country = null,
+        public ?string $phone = null,
+        public ?string $email = null,
     ) {}
 }

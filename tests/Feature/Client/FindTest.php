@@ -203,3 +203,14 @@ test('fails when the provider rejects the search', function (Provider $provider)
 
     Client::find(ClientData::from(['status' => 'unknown']))->execute();
 })->with('providers')->throws(RequestFailedException::class);
+
+test('keeps the unmapped response fields on each listed client', function (Provider $provider) {
+    Http::fake(mockResponse(fixtures()->response()->client()->files('response_multiple')));
+
+    $client = Client::find($this->filters)->execute()->get()->first();
+
+    match ($provider) {
+        Provider::VENDUS => expect($client->getAdditionalData())->toHaveKey('mobile', '919 321 444'),
+        Provider::MOLONI => expect($client->getAdditionalData())->toHaveKey('contact_phone', '919 321 444'),
+    };
+})->with('providers');

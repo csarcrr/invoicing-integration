@@ -89,7 +89,7 @@ use CsarCrr\InvoicingIntegration\Contracts\IntegrationProvider\Client\ShouldFind
 | `page(int $page)`  | `self`       | Jump to a specific page                       |
 | `getCurrentPage()` | `int`        | Current page index                            |
 | `getTotalPages()`  | `?int`       | Total pages, `null` when not reported         |
-| `get()`      | `ClientData` | Current filter DTO (email, VAT, status, etc.) |
+| `search(string $text)` | `static` | Free-text search (Vendus `q`, Moloni `customers/getBySearch`) |
 
 > `next()`, `previous()`, and `page()` throw `NoMorePagesException` when you move
 > outside the available range.
@@ -281,6 +281,8 @@ use CsarCrr\InvoicingIntegration\Facades\ItemStock;
 | Method                                               | Return Type                | Description                          |
 | ---------------------------------------------------- | -------------------------- | ------------------------------------ |
 | `ItemStock::move(StockMovementData $movement)`   | `ShouldMoveItemStock`   | Adds or removes stock of an item   |
+| `ItemStock::transfer(StockMovementData $movement)` | `ShouldTransferItemStock` | Moves stock between warehouses |
+| `ItemStock::find(?StockMovementData $movement = null)` | `ShouldFindItemStock` | Lists/paginates stock movements, by `warehouseId` |
 
 ## ShouldMoveItemStock Contract
 
@@ -309,6 +311,7 @@ use CsarCrr\InvoicingIntegration\Facades\Company;
 | Method            | Return Type         | Description                     |
 | ----------------- | ------------------- | ------------------------------- |
 | `Company::find()` | `ShouldFindCompany` | Lists the provider's companies  |
+| `Company::fetch(CompanyData $company)` | `ShouldFetchCompany` | Reads one company by `id` |
 
 ## ShouldFindCompany Contract
 
@@ -324,6 +327,74 @@ use CsarCrr\InvoicingIntegration\Contracts\IntegrationProvider\Company\ShouldFin
 | `get()` | `Collection` | `Collection<CompanyData>` results |
 
 ---
+
+## Supplier (Facade)
+
+```php
+use CsarCrr\InvoicingIntegration\Facades\Supplier;
+```
+
+| Method | Return Type | Description |
+| ------ | ----------- | ----------- |
+| `Supplier::create(SupplierData $supplier)` | `ShouldCreateSupplier` | Creates a supplier |
+| `Supplier::fetch(SupplierData $supplier)` | `ShouldFetchSupplier` | Reads one supplier by `id` |
+| `Supplier::find(?SupplierData $supplier = null)` | `ShouldFindSupplier` | Lists/paginates suppliers; `search(string $text)` adds free-text search |
+| `Supplier::update(SupplierData $supplier)` | `ShouldUpdateSupplier` | Updates a supplier |
+
+## PriceGroup (Facade)
+
+```php
+use CsarCrr\InvoicingIntegration\Facades\PriceGroup;
+```
+
+| Method | Return Type | Description |
+| ------ | ----------- | ----------- |
+| `PriceGroup::create(PriceGroupData $priceGroup)` | `ShouldCreatePriceGroup` | Creates a price group |
+| `PriceGroup::find()` | `ShouldFindPriceGroup` | Lists/paginates price groups |
+
+## User (Facade)
+
+```php
+use CsarCrr\InvoicingIntegration\Facades\User;
+```
+
+| Method | Return Type | Description |
+| ------ | ----------- | ----------- |
+| `User::find()` | `ShouldFindUser` | Lists/paginates users |
+
+## Salesman (Facade)
+
+```php
+use CsarCrr\InvoicingIntegration\Facades\Salesman;
+```
+
+| Method | Return Type | Description |
+| ------ | ----------- | ----------- |
+| `Salesman::find()` | `ShouldFindSalesman` | Lists/paginates salesmen |
+
+The contracts above live in `CsarCrr\InvoicingIntegration\Contracts\IntegrationProvider\<Resource>`. All have `getUrl()`, `getPayload()` and `execute()`; `get()` returns the DTO, or a `Collection` of DTOs on `find`. `ShouldDeleteCategory::execute()` returns nothing.
+
+## New data objects
+
+| DTO | Properties |
+| --- | ---------- |
+| `SupplierData` | `id`, `name`, `vat`, `email`, `phone`, `website`, `address`, `city`, `postalCode`, `country` |
+| `PriceGroupData` | `id`, `name` |
+| `UserData` | `id`, `name`, `email` |
+| `SettledDocumentData` | `documentId` (`string`) |
+| `SalesmanData` | `id`, `name` |
+| `ItemSupplierData` | `supplierId`, `cost` (cents), `reference` (`null\|int\|string`) |
+| `MultibancoReferenceData` | `gateway` (`?MultibancoGateway`), `entity`, `reference`, `amount` (cents) |
+
+## New properties
+
+| DTO | Properties |
+| --- | ---------- |
+| `InvoiceData` | `null\|int\|float percentageDiscount`, `?int amountDiscount` (cents), `?Carbon date`, `?Collection<SettledDocumentData> settledDocuments`, `?string reference`, `?int documentSeriesId`, `?MultibancoReferenceData multibancoReference` |
+| `ClientData` | `website`, `priceGroupId` |
+| `ItemData` | `?StockCategory stockCategory`, `null\|int\|float minimumStock`, `?Collection<ItemSupplierData> suppliers` |
+| `StockMovementData` | `?int destinationWarehouseId` |
+| `WarehouseData` | `?string phone`, `?string email` |
 
 ## Tax (Facade)
 
@@ -364,6 +435,8 @@ use CsarCrr\InvoicingIntegration\Contracts\IntegrationProvider\Tax\ShouldFindTax
 | ----------- | ------------ | ----------------------------- |
 | `execute()` | `static`     | Send the request              |
 | `get()` | `Collection` | `Collection<TaxData>` results |
+| `withHidden()` | `static` | Include the taxes the provider hides by default |
+| `getPayload()` | `Collection` | Inspect the payload sent to the provider |
 
 ---
 
@@ -422,6 +495,7 @@ use CsarCrr\InvoicingIntegration\Facades\Warehouse;
 | ----------------------------------------- | --------------------- | ----------------------------------------- |
 | `Warehouse::create(WarehouseData $warehouse)` | `ShouldCreateWarehouse` | Creates a new warehouse builder instance |
 | `Warehouse::find()`                       | `ShouldFindWarehouse` | Lists the provider's warehouses or stores |
+| `Warehouse::update(WarehouseData $warehouse)` | `ShouldUpdateWarehouse` | Creates a warehouse update instance |
 
 ## ShouldCreateWarehouse Contract
 
@@ -526,6 +600,7 @@ use CsarCrr\InvoicingIntegration\Facades\Category;
 | `Category::find(?CategoryData $category = null)` | `ShouldFindCategory` | Lists the provider's categories, by `parentId` level |
 | `Category::fetch(CategoryData $category)`        | `ShouldFetchCategory`  | Fetches one category by `id`                         |
 | `Category::update(CategoryData $category)`     | `ShouldUpdateCategory` | Creates a category update instance                 |
+| `Category::delete(CategoryData $category)`     | `ShouldDeleteCategory` | Creates a category deletion instance               |
 
 ## ShouldCreateCategory Contract
 
@@ -796,6 +871,9 @@ $invoiceData = InvoiceData::make([
 | `relatedDocument`  | `?string`                 | Related document of a non-credit-note document. On RG, the invoice it settles: its `sequence` on Vendus, its `id` on Moloni |
 | `notes`            | `?string`                 | Additional notes (printed on document)          |
 | `dueDate`          | `?DueDateTerm`            | Payment term, sent on any document type |
+| `reference`        | `?string`                 | Your own document reference                     |
+| `documentSeriesId` | `?int`                    | Provider ID of the document series: a register on Vendus, a document set on Moloni |
+| `multibancoReference` | `?MultibancoReferenceData` | Multibanco reference to generate, and the one returned |
 | `output`           | `OutputData`              | Preferred output format (PDF default)           |
 
 ### ClientData
@@ -830,7 +908,7 @@ ClientData::make([
 | `deliveryMethodId`  | `Optional<int>`    | Delivery method id (0 or more)      |
 | `paymentMethodId`   | `Optional<int>`    | Payment method id (0 or more)       |
 | `paymentDay`        | `Optional<int>`    | Payment day (0 or more)             |
-| `salesmanId`        | `Optional<int>`    | Salesman id (0 or more)             |
+| `salesmanId`        | `Optional<int>`    | Salesman id, the client's account manager |
 | `reference`         | `Optional<string>` | Your own code for the client (Vendus `external_reference`, Moloni `number`) |
 | `status`            | `Optional<string>` | Provider status                     |
 | `emailNotification` | `Optional<bool>`   | Whether to send documents via email |
@@ -1247,6 +1325,33 @@ use CsarCrr\InvoicingIntegration\Enums\InvoiceType;
 | `Receipt`        | RG   | Receipt            |
 | `CreditNote`     | NC   | Credit note        |
 | `Transport`      | GT   | Transport document |
+| `Quote`          | OT   | Quote              |
+| `Order`          | EC   | Order              |
+| `DeliveryNote`   | GR   | Delivery note      |
+| `OwnAssetsMovementGuide` | GA | Own assets movement guide |
+
+### MultibancoGateway
+
+Who generates a [Multibanco reference](invoices/creating-an-invoice.md#multibanco-reference) on Vendus.
+
+| Case        | Value       |
+| ----------- | ----------- |
+| `Ifthenpay` | `ifthenpay` |
+| `Eupago`    | `eupago`    |
+
+### StockCategory
+
+```php
+use CsarCrr\InvoicingIntegration\Enums\StockCategory;
+```
+
+| Value | Code |
+| ----- | ---- |
+| `Merchandise` | M |
+| `RawMaterial` | P |
+| `FinishedProduct` | A |
+| `ByProduct` | S |
+| `WorkInProgress` | T |
 
 ### DueDateTerm
 

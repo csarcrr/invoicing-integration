@@ -21,11 +21,15 @@ echo $move->get()->id;           // provider-assigned movement ID
 | Operation               | Docs                                              |
 | ----------------------- | ------------------------------------------------- |
 | Move stock              | [Moving Stock](moving-stock.md)                   |
+| Transfer stock          | [Transferring Stock](transferring-stock.md)       |
+| Find stock movements    | [Finding Stock Movements](finding-stock.md)       |
 
 ## Provider support
 
 | Operation       | Vendus | Moloni | Invoice Express |
 | --------------- | ------------ | ------ | --------------- |
 | Move Stock      | ✅           | ✅     | ❌              |
+| Transfer Stock  | ✅           | ✅     | ❌              |
+| Find Movements  | ✅           | ✅     | ❌              |
 
 To read the current stock, use `Item::fetch()`. See [Getting an Item](../items/getting-an-item.md#stock).

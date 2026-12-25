@@ -11,6 +11,7 @@ use CsarCrr\InvoicingIntegration\Data\CountryData;
 use CsarCrr\InvoicingIntegration\Data\InvoiceData;
 use CsarCrr\InvoicingIntegration\Data\ItemData;
 use CsarCrr\InvoicingIntegration\Data\PaymentData;
+use CsarCrr\InvoicingIntegration\Data\SettledDocumentData;
 use CsarCrr\InvoicingIntegration\Enums\DueDateTerm;
 use CsarCrr\InvoicingIntegration\Enums\InvoiceType;
 use CsarCrr\InvoicingIntegration\Enums\Property;
@@ -51,6 +52,38 @@ class Create extends Invoice implements ShouldCreateInvoice
     /** @var array<int, array{payment_method_id: int, date: string, value: float|int}> */
     protected array $refundPayments = [];
 
+    /** @var array<int, InvoiceType> */
+    protected array $typesWithoutPayments = [
+        InvoiceType::Invoice,
+        InvoiceType::Quote,
+        InvoiceType::Order,
+        InvoiceType::DeliveryNote,
+        InvoiceType::OwnAssetsMovementGuide,
+    ];
+
+    /** @var array<int, InvoiceType> */
+    protected array $typesWithoutExpirationDate = [
+        InvoiceType::DeliveryNote,
+        InvoiceType::OwnAssetsMovementGuide,
+    ];
+
+    /** @var array<int, InvoiceType> */
+    protected array $typesWithPercentageDiscount = [
+        InvoiceType::Invoice,
+        InvoiceType::InvoiceReceipt,
+        InvoiceType::InvoiceSimple,
+        InvoiceType::CreditNote,
+        InvoiceType::Quote,
+        InvoiceType::Order,
+    ];
+
+    /** @var array<int, InvoiceType> */
+    protected array $typesWithMultibancoReference = [
+        InvoiceType::Invoice,
+        InvoiceType::InvoiceReceipt,
+        InvoiceType::InvoiceSimple,
+    ];
+
     public function __construct(protected InvoiceData $invoice)
     {
         $this->data = $invoice;
@@ -73,6 +106,7 @@ class Create extends Invoice implements ShouldCreateInvoice
         Http::handleUnwantedFailures($response);
 
         $id = (int) ($response->json('document_id') ?? 0);
+        $multibancoReference = $this->toMultibancoReference($response->json('mb_reference') ?? [], 'value');
 
         $response = Http::provider()->post('documents/getOne', ['document_id' => $id]);
 
@@ -82,7 +116,7 @@ class Create extends Invoice implements ShouldCreateInvoice
 
         $total = (float) ($data['net_value'] ?? 0);
 
-        $this->data = InvoiceData::from([
+        $this->data = InvoiceData::make([
             'id' => $id,
             'sequence' => $this->sequence($data),
             'total' => $this->toCents($total),
@@ -92,6 +126,13 @@ class Create extends Invoice implements ShouldCreateInvoice
             'items' => $this->data->items,
             'payments' => $this->data->payments,
             'type' => $this->data->type,
+            'percentageDiscount' => $this->data->percentageDiscount,
+            'amountDiscount' => $this->data->amountDiscount,
+            'date' => $this->data->date,
+            'settledDocuments' => $this->data->settledDocuments,
+            'reference' => $this->data->reference,
+            'documentSeriesId' => $this->data->documentSeriesId,
+            'multibancoReference' => $multibancoReference ?? $this->data->multibancoReference,
         ]);
 
         $this->fillAdditionalProperties($data);
@@ -128,6 +169,10 @@ class Create extends Invoice implements ShouldCreateInvoice
     public function getPayload(): Collection
     {
         $this->buildDocument();
+        $this->buildReference();
+        $this->buildPercentageDiscount();
+        $this->buildAmountDiscount();
+        $this->buildMultibancoReference();
         $this->buildClient();
         $this->buildItems();
         $this->buildPayments();
@@ -150,14 +195,75 @@ class Create extends Invoice implements ShouldCreateInvoice
             InvoiceType::Receipt => 'receipts/insert',
             InvoiceType::Transport => 'billsOfLading/insert',
             InvoiceType::CreditNote => 'creditNotes/insert',
+            InvoiceType::Quote => 'estimates/insert',
+            InvoiceType::Order => 'purchaseOrder/insert',
+            InvoiceType::DeliveryNote => 'deliveryNotes/insert',
+            InvoiceType::OwnAssetsMovementGuide => 'ownAssetsMovementGuides/insert',
         };
     }
 
     protected function buildDocument(): void
     {
-        $this->payload->put('date', $this->data->getAdditionalData()['date'] ?? Carbon::now()->toDateString());
-        $this->payload->put('document_set_id', (new FindDocumentSeries)->execute()->getDefaultId());
+        $date = $this->data->date?->toDateString() ?? $this->data->getAdditionalData()['date'] ?? Carbon::now()->toDateString();
+
+        $this->payload->put('date', $date);
+        $this->payload->put('document_set_id', $this->documentSeriesId());
         $this->payload->put('status', $this->draft ? 0 : 1);
+    }
+
+    protected function documentSeriesId(): int
+    {
+        return $this->data->documentSeriesId ?? (new FindDocumentSeries)->execute()->getDefaultId();
+    }
+
+    protected function buildReference(): void
+    {
+        if (is_null($this->data->reference) || $this->data->type === InvoiceType::Receipt) {
+            return;
+        }
+
+        $this->payload->put('your_reference', $this->data->reference);
+    }
+
+    protected function buildPercentageDiscount(): void
+    {
+        if (is_null($this->data->percentageDiscount)) {
+            return;
+        }
+
+        if (! is_null($this->data->type) && ! in_array($this->data->type, $this->typesWithPercentageDiscount, true)) {
+            return;
+        }
+
+        $this->payload->put('financial_discount', $this->data->percentageDiscount);
+    }
+
+    protected function buildAmountDiscount(): void
+    {
+        if (is_null($this->data->amountDiscount)) {
+            return;
+        }
+
+        if (! is_null($this->data->type) && ! in_array($this->data->type, $this->typesWithAmountDiscount, true)) {
+            return;
+        }
+
+        $this->payload->put('special_discount', $this->data->amountDiscount / 100);
+    }
+
+    protected function buildMultibancoReference(): void
+    {
+        $multibancoReference = $this->data->multibancoReference;
+
+        if (is_null($multibancoReference) || ! is_null($multibancoReference->reference)) {
+            return;
+        }
+
+        if (! is_null($this->data->type) && ! in_array($this->data->type, $this->typesWithMultibancoReference, true)) {
+            return;
+        }
+
+        $this->payload->put('generate_mb_reference', 1);
     }
 
     /**
@@ -308,7 +414,7 @@ class Create extends Invoice implements ShouldCreateInvoice
      */
     protected function buildPayments(): void
     {
-        if ($this->data->type === InvoiceType::Invoice) {
+        if (in_array($this->data->type, $this->typesWithoutPayments, true)) {
             return;
         }
 
@@ -400,15 +506,19 @@ class Create extends Invoice implements ShouldCreateInvoice
      */
     protected function buildDueDate(): void
     {
+        if (in_array($this->data->type, $this->typesWithoutExpirationDate, true)) {
+            return;
+        }
+
         if ($this->data->type !== InvoiceType::Receipt) {
-            $this->payload->put('expiration_date', $this->data->getAdditionalData()['expiration_date'] ?? Carbon::now()->toDateString());
+            $this->payload->put('expiration_date', $this->data->getAdditionalData()['expiration_date'] ?? $this->issueDate()->toDateString());
         }
 
         if (! ($this->data->dueDate instanceof DueDateTerm)) {
             return;
         }
 
-        $this->payload->put('expiration_date', Carbon::now()->addDays($this->data->dueDate->value)->toDateString());
+        $this->payload->put('expiration_date', $this->issueDate()->addDays($this->data->dueDate->value)->toDateString());
 
         $maturityDateId = (new FindDueDate)->execute()->closestTo($this->data->dueDate);
 
@@ -456,16 +566,60 @@ class Create extends Invoice implements ShouldCreateInvoice
             return;
         }
 
-        $relatedDocument = is_string($this->data->relatedDocument) ? (int) $this->data->relatedDocument : 0;
+        $documents = [...$this->relatedReceiptDocuments(), ...$this->settledReceiptDocuments()];
 
-        if (! $relatedDocument) {
+        if ($documents === []) {
             return;
         }
 
-        $this->payload->put('associated_documents', [[
+        $this->payload->put('associated_documents', $documents);
+    }
+
+    /**
+     * @return array<int, array{associated_id: int, value: float}>
+     */
+    protected function relatedReceiptDocuments(): array
+    {
+        $relatedDocument = is_string($this->data->relatedDocument) ? (int) $this->data->relatedDocument : 0;
+
+        if (! $relatedDocument) {
+            return [];
+        }
+
+        return [[
             'associated_id' => $relatedDocument,
             'value' => $this->documentTotal(),
-        ]]);
+        ]];
+    }
+
+    /**
+     * @return array<int, array<string, mixed>>
+     */
+    protected function settledReceiptDocuments(): array
+    {
+        if (is_null($this->data->settledDocuments)) {
+            return [];
+        }
+
+        return $this->data->settledDocuments
+            ->map(fn (SettledDocumentData $document): array => $this->settledDocument($document))
+            ->values()
+            ->all();
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    protected function settledDocument(SettledDocumentData $document): array
+    {
+        $associated = ['associated_id' => (int) $document->documentId];
+        $value = $document->getAdditionalData()['value'] ?? null;
+
+        if (is_null($value)) {
+            return $associated;
+        }
+
+        return $associated + ['value' => $value];
     }
 
     /**
@@ -480,10 +634,18 @@ class Create extends Invoice implements ShouldCreateInvoice
             ->groupBy(fn (ItemData $item): int => (int) $item->relatedDocument?->documentId)
             ->map(fn (Collection $items, int $documentId): array => [
                 'associated_id' => $documentId,
-                'value' => $this->itemsTotal($items),
+                'value' => $this->discountedTotal($items),
             ])
             ->values()
             ->toArray();
+    }
+
+    /**
+     * @param  Collection<int, ItemData>  $items
+     */
+    protected function discountedTotal(Collection $items): float
+    {
+        return $this->itemsTotal($items) * (1 - ($this->data->percentageDiscount ?? 0) / 100);
     }
 
     protected function documentTotal(): float

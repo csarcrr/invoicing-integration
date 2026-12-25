@@ -13,7 +13,7 @@
         "name": "A"
     },
     "taxes_value": 5.61,
-    "net_value": 30.00,
+    "net_value": 30.0,
     "rsa_hash": "g9jP",
     "atcud": "JFD5B7DW-12",
     "products": [
@@ -23,7 +23,25 @@
             "reference": "reference-1",
             "name": "Batata",
             "price": 24.39,
-            "qty": 1
+            "qty": 1,
+            "summary": "Fresh",
+            "discount": 0,
+            "taxes": [
+                {
+                    "tax_id": 1,
+                    "vat_type": "NOR",
+                    "value": 23
+                }
+            ]
         }
-    ]
+    ],
+    "customer_id": 12001,
+    "entity_number": "C001",
+    "entity_name": "John Doe",
+    "entity_vat": "123456789",
+    "entity_address": "Rua das Flores 125",
+    "entity_city": "Porto",
+    "entity_zip_code": "4410-000",
+    "entity_country": "Portugal",
+    "notes": "Thank you"
 }

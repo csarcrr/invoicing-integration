@@ -1,0 +1,32 @@
+[
+    {
+        "operation": "transfer",
+        "operation_title": "Transfer",
+        "obs": "Restock",
+        "qty": 4,
+        "date": "2026-11-10",
+        "time": "10:15:32",
+        "document_id": 0,
+        "document_number": "",
+        "username": "Ana Silva",
+        "movement_action": {
+            "from": "Main",
+            "to": "Backup"
+        }
+    },
+    {
+        "operation": "reset",
+        "operation_title": "Reset",
+        "obs": "Inventory count",
+        "qty": 0,
+        "date": "2026-11-10",
+        "time": "11:00:00",
+        "document_id": 0,
+        "document_number": "",
+        "username": "Ana Silva",
+        "movement_action": {
+            "from": "Main",
+            "to": "Backup"
+        }
+    }
+]

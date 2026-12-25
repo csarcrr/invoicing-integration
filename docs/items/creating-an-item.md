@@ -66,9 +66,70 @@ The `Default` column shows what is sent when a field is omitted on create. `Item
 | `unit`         | `?ShouldBeUnit` | `null`              | Unit of measure — use `Unit` enum               |
 | `controlStock` | `?bool`         | `true`              | Track stock for this item                       |
 | `enabled`      | `?bool`         | `true`              | Whether the item is active in the provider. Sent as `status` on Vendus and `visibility_id` on Moloni |
+| `stockCategory` | `?StockCategory` | `null`            | Stock category of the item, see [StockCategory](../api-reference.md#stockcategory) |
+| `minimumStock` | `null\|int\|float` | `null`           | Low-stock threshold                             |
+| `stock`        | `?Collection<ItemStockData>` | `null`   | Opening stock per warehouse                     |
+| `suppliers`    | `?Collection<ItemSupplierData>` | `null` | Suppliers of the item and what each one charges |
 
 > [!WARNING]
 > Moloni does not document `visibility_id` as a `products/insert` parameter. The package relies on Moloni accepting it, which was confirmed against the API, but Moloni can change this without notice.
+
+## Stock category, minimum stock and opening stock
+
+```php
+use CsarCrr\InvoicingIntegration\Data\ItemData;
+use CsarCrr\InvoicingIntegration\Data\ItemStockData;
+use CsarCrr\InvoicingIntegration\Enums\StockCategory;
+
+$item = ItemData::make([
+    'name' => 'Widget Pro',
+    'stockCategory' => StockCategory::Merchandise,
+    'minimumStock' => 5,
+    'stock' => [
+        ItemStockData::make(['warehouseId' => 3, 'quantity' => 20]),
+    ],
+]);
+```
+
+`itemId` is not needed on `ItemStockData` for a new item.
+
+| `ItemData`             | Vendus                       | Moloni                      |
+| ---------------------- | ---------------------------- | --------------------------- |
+| `stockCategory`        | `stock.type`                 | `at_product_category`       |
+| `minimumStock`         | `stock.stores[].stock_alert` | `minimum_stock`             |
+| `stock[].warehouseId`  | `stock.stores[].id`          | `warehouses[].warehouse_id` |
+| `stock[].quantity`     | `stock.stores[].stock`       | `warehouses[].stock`        |
+
+- **Vendus:** `minimumStock` is sent on each entry of `stock`. On read, each store's threshold is the `alert` key in the additional data of that `ItemStockData`.
+- **Moloni:** the category `B` has no `StockCategory` case. Send it with `->additional(['at_product_category' => 'B'])`; a fetched item keeps it in the additional data. A `stockCategory` wins over the additional key.
+
+> [!NOTE]
+> The package sets no default `stockCategory`. When the provider requires one, its error reaches you.
+
+## Suppliers and cost
+
+```php
+use CsarCrr\InvoicingIntegration\Data\ItemData;
+use CsarCrr\InvoicingIntegration\Data\ItemSupplierData;
+
+$item = ItemData::make([
+    'name' => 'Widget Pro',
+    'suppliers' => [
+        ItemSupplierData::make(['supplierId' => 7, 'cost' => 950, 'reference' => 11]),
+    ],
+]);
+```
+
+| `ItemSupplierData` | Vendus          | Moloni                    |
+| ------------------ | --------------- | ------------------------- |
+| `supplierId`       | Not sent        | `suppliers[].supplier_id` |
+| `cost` (cents)     | `prices.supply` | `suppliers[].cost_price`  |
+| `reference`        | `supplier_code` | `suppliers[].reference`   |
+
+`reference` is the supplier's own code for the item. `cost` is sent as you set it, with no tax calculation.
+
+- **Vendus:** an item has one supplier code and one cost, so only the first entry is sent. It is not linked to a supplier.
+- **Moloni:** every entry is sent. `supplierId` comes from [`Supplier::find()`](../suppliers/finding-suppliers.md). Moloni documents `supplier_id` and `cost_price` as required and `reference` as a whole number.
 
 ## Fields the provider requires
 

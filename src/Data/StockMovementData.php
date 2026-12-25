@@ -23,6 +23,7 @@ class StockMovementData extends Data implements DataNeedsValidation
         public ?Carbon $date = null,
         public ?int $warehouseId = null,
         public ?string $notes = null,
+        public ?int $destinationWarehouseId = null,
     ) {
         $this->ensureNonZeroQuantity();
     }

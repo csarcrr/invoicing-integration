@@ -1,0 +1,16 @@
+[
+    {
+        "salesman_id": 10,
+        "number": "V1",
+        "name": "Ana Silva",
+        "vat": "123456789",
+        "base_commission": 5
+    },
+    {
+        "salesman_id": 11,
+        "number": "V2",
+        "name": "Rui Costa",
+        "vat": "987654321",
+        "base_commission": 2.5
+    }
+]

@@ -73,7 +73,9 @@ class Create extends Warehouse implements ShouldCreateWarehouse
 
     protected function buildPayload(): void
     {
-        $this->payload->put('title', $this->data->name);
+        if (! is_null($this->data->name)) {
+            $this->payload->put('title', $this->data->name);
+        }
 
         $code = $this->data->getAdditionalData()['code'] ?? null;
 
@@ -91,6 +93,14 @@ class Create extends Warehouse implements ShouldCreateWarehouse
 
         if (! is_null($this->data->postalCode)) {
             $this->payload->put('zip_code', $this->data->postalCode);
+        }
+
+        if (! is_null($this->data->phone)) {
+            $this->payload->put('phone', $this->data->phone);
+        }
+
+        if (! is_null($this->data->email)) {
+            $this->payload->put('contact_email', $this->data->email);
         }
     }
 

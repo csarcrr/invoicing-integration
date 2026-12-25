@@ -30,8 +30,9 @@ foreach ($results->get() as $invoice) {
   the provider response.
 - The same paginator object is returned, so you can immediately call
   `next()->execute()` to fetch additional pages.
-- Each returned invoice has the same fields as an invoice from
-  `Invoice::fetch()`. See [Getting an Invoice](getting-an-invoice.md#basic-usage).
+- Each returned invoice has `id`, `sequence`, `total`, `totalNet`, `type`,
+  `atcud`, `reference` and `documentSeriesId`. Vendus also fills the document contents its list response holds. Use
+  [`Invoice::fetch()`](getting-an-invoice.md) for the whole document.
 - Response fields the package does not map are kept with `getAdditionalData()`.
 
 ## Filtering by Type
@@ -47,8 +48,25 @@ use CsarCrr\InvoicingIntegration\Facades\Invoice;
 $results = Invoice::find(InvoiceData::make(['type' => InvoiceType::InvoiceReceipt]))->execute();
 ```
 
-- `type` accepts any `InvoiceType` case: FT, FR, FS, RG, GT and NC.
-- There is no date filter.
+- `type` accepts any `InvoiceType` case.
+
+## Filtering by Date
+
+`date` filters one day.
+
+```php
+$results = Invoice::find(InvoiceData::make(['date' => '2026-01-15']))->execute();
+```
+
+## Filtering by Reference or Document Series
+
+`reference` filters by your own document reference, and `documentSeriesId` by the provider ID of the document series.
+
+```php
+$results = Invoice::find(InvoiceData::make(['reference' => 'ORDER-1042']))->execute();
+
+$results = Invoice::find(InvoiceData::make(['documentSeriesId' => 12345]))->execute();
+```
 
 ## Filtering by Client
 
@@ -99,6 +117,9 @@ The request is sent to `GET documents` with these query parameters:
 
 - `type`: sent only when `InvoiceData` has a `type`.
 - `client_id`: sent only when `client` has an `id`.
+- `since` and `until`: both set to `date`, when `date` is set.
+- `external_reference`: sent only when `reference` is set.
+- `register_id`: sent only when `documentSeriesId` is set.
 - `page`: the current page.
 
 The page size is the provider default; the package does not send `per_page`.
@@ -120,9 +141,15 @@ Moloni has one list endpoint per document type. The package picks it from the
 | `Receipt` | RG | `receipts/getAll` |
 | `Transport` | GT | `billsOfLading/getAll` |
 | `CreditNote` | NC | `creditNotes/getAll` |
+| `Quote` | OT | `estimates/getAll` |
+| `Order` | EC | `purchaseOrder/getAll` |
+| `DeliveryNote` | GR | `deliveryNotes/getAll` |
+| `OwnAssetsMovementGuide` | GA | `ownAssetsMovementGuides/getAll` |
 | none | - | `documents/getAll` |
 
 - `client` sends `customer_id`, the Moloni customer ID, when `id` is set.
+- `date` is sent as `date`.
+- `reference` is sent as `your_reference` and `documentSeriesId` as `document_set_id`.
 - Pagination sends `qty` and `offset`. The package sends `qty` as 20 documents
   per page, and `offset` as `(page - 1) * qty`. Moloni accepts at most 50 per
   page.
@@ -137,8 +164,10 @@ Each returned invoice maps the provider fields as
 - `sequence` is `number` on Vendus, and is built from the document type
   code, the document set name and `number` on Moloni.
 - `total` and `totalNet` are in cents.
-- `type` is mapped from the provider document type. It is `null` when the type
-  is unknown.
+- `type` is mapped from the provider document type. An unknown Moloni code
+  keeps the `type` you filtered by; otherwise an unknown type is `null`.
+- `reference` is mapped from `external_reference` on Vendus and `your_reference` on Moloni.
+- `documentSeriesId` is mapped from `register_id` on Vendus and `document_set_id` on Moloni.
 - `atcud` is mapped from `atcud`. It is `null` when the provider returns no ATCUD or an empty one.
 
 ## Putting It Together

@@ -58,5 +58,8 @@ class ClientData extends Data implements DataNeedsValidation
         #[WithCast(DateTimeInterfaceCast::class, format: 'Y-m-d')]
         #[WithTransformer(DateTimeInterfaceTransformer::class, format: 'Y-m-d')]
         public Carbon|Optional $date,
+
+        public Optional|string $website = new Optional,
+        public Optional|int $priceGroupId = new Optional,
     ) {}
 }

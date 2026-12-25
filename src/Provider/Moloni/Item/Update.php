@@ -63,6 +63,9 @@ class Update extends Item implements ShouldUpdateItem
         'unit',
         'controlStock',
         'enabled',
+        'stockCategory',
+        'minimumStock',
+        'suppliers',
     ];
 
     /** @var array<string, mixed> */
@@ -177,6 +180,9 @@ class Update extends Item implements ShouldUpdateItem
             'price' => $this->netPrice($current, $tax),
             'taxes' => $this->taxes($tax),
             'exemption_reason' => $this->exemptionReason(),
+            'at_product_category' => $this->data->stockCategory->value ?? $this->data->getAdditionalData()['at_product_category'] ?? null,
+            'minimum_stock' => $this->data->minimumStock,
+            'suppliers' => $this->suppliersPayload(),
         ])->reject(fn (mixed $value): bool => is_null($value));
     }
 

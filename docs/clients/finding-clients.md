@@ -33,7 +33,8 @@ foreach ($results->get() as $client) {
   `next()->execute()` to fetch additional pages.
 - On Vendus, each returned client has the same fields as a client from
   `Client::fetch()`, except `date` and `defaultPayDue`, which the list does not return.
-- Returned clients do not carry `getAdditionalData()`.
+- Unmapped response fields are kept in `getAdditionalData()`.
+- `website` and `priceGroupId` are filled when the provider returns them.
 
 ## Filtering by Email
 
@@ -52,22 +53,31 @@ the full name in any case.
 Filterable fields depend on the provider, but the `ClientData` DTO supports
 common attributes such as `email`, `vat`, `status`, and `reference`.
 
+## Free-text Search
+
+```php
+$results = Client::find()->search('Acme')->execute();
+```
+
+Vendus sends the text as `q`, together with any other filter. Moloni uses `customers/getBySearch`.
+
 ## Searching on Moloni
 
 With no filter set, Moloni lists all clients. With filters set, Moloni searches
 by one field only. When several are set, the package sends the first one set,
 in this order:
 
-1. `vat`
-2. `email`
-3. `reference` (sent as the customer number)
-4. `name`
+1. `search()`
+2. `vat`
+3. `email`
+4. `reference` (sent as the customer number)
+5. `name`
 
 ```php
 $results = Client::find(ClientData::make(['vat' => '215783920']))->execute();
 ```
 
-- Other filters (`status`, `date`) are ignored. `reference` is only sent when `vat` and `email` are not set, and `name` only when `reference` is not set.
+- Other filters (`status`, `date`) are ignored. `reference` is only sent when `search()`, `vat` and `email` are not set, and `name` only when `reference` is not set.
 - Each returned client has `id` set to the Moloni `customer_id`, ready for
   `Client::fetch()`.
 

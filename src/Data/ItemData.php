@@ -7,6 +7,7 @@ namespace CsarCrr\InvoicingIntegration\Data;
 use CsarCrr\InvoicingIntegration\Contracts\DataNeedsValidation;
 use CsarCrr\InvoicingIntegration\Contracts\ShouldBeUnit;
 use CsarCrr\InvoicingIntegration\Enums\ItemType;
+use CsarCrr\InvoicingIntegration\Enums\StockCategory;
 use CsarCrr\InvoicingIntegration\Enums\Tax\ItemTax;
 use CsarCrr\InvoicingIntegration\Exceptions\Invoice\Items\ExemptionCanOnlyBeUsedWithExemptTaxException;
 use CsarCrr\InvoicingIntegration\Exceptions\Invoice\Items\ExemptionLawCanOnlyBeUsedWithExemptionException;
@@ -26,7 +27,7 @@ class ItemData extends Data implements DataNeedsValidation
         public ?string $name = null,
         public ?string $description = null,
         public ?int $price = null,
-        public ?int $percentageDiscount = null,
+        public null|int|float $percentageDiscount = null,
         public ?int $amountDiscount = null,
         public ?string $note = null,
         public ?string $barcode = null,
@@ -46,7 +47,11 @@ class ItemData extends Data implements DataNeedsValidation
         public ?bool $controlStock = null,
         public ?bool $enabled = null,
         /** @var Collection<int, ItemStockData>|null */
-        public ?Collection $stock = null
+        public ?Collection $stock = null,
+        public ?StockCategory $stockCategory = null,
+        public null|int|float $minimumStock = null,
+        /** @var Collection<int, ItemSupplierData>|null */
+        public ?Collection $suppliers = null,
     ) {
         $this->ensureValidQuantity();
         $this->ensureTaxExemptionConsistency();

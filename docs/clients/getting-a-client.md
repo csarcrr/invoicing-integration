@@ -81,8 +81,9 @@ $client->date;             // Creation date (Carbon)
 > `id` is always a string. On Vendus, `defaultPayDue` is a `DueDateTerm` (`now` is
 > returned as `Days0`) and `status` is mapped; `date` is not set. Moloni does not return `status` or `date`.
 > `reference` is mapped on both providers: Vendus `external_reference`, Moloni `number`.
-> Response fields the package does not map, such as `balance`, `mobile`,
-> `website` and `price_group` on Vendus, are available in
+> `salesmanId` is mapped from Vendus `manager_id` and Moloni `salesman_id`.
+> Response fields the package does not map, such as `balance` and `mobile` on
+> Vendus, are available in
 > `getAdditionalData()`.
 
 ## Complete Example

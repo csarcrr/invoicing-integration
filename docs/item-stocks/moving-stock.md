@@ -65,7 +65,7 @@ The movement is sent to `products/stocks`:
 - Without `warehouseId`, Vendus chooses the store; its API docs do not say which one.
 - Vendus returns no movement ID, so `id` stays `null`.
 - Decimal quantities, such as `2.5` for an item sold by the kg, are accepted. Vendus stores stock with 2 decimals, so `0.125` is stored as `0.13`.
-- The `reset` and `transfer` operation types are not supported.
+- The `reset` operation type is not supported. To move stock between warehouses, see [Transferring Stock](transferring-stock.md).
 
 ## Error handling
 

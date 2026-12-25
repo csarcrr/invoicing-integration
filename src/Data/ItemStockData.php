@@ -15,7 +15,7 @@ class ItemStockData extends Data implements DataNeedsValidation
     use HidesAdditionalData;
 
     public function __construct(
-        public int $itemId,
+        public ?int $itemId,
         public int $warehouseId,
         public int|float $quantity,
     ) {}

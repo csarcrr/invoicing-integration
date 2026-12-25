@@ -15,7 +15,9 @@ test('maps the provider response onto a list of WarehouseData', function () {
     expect($list)->toHaveCount(2)
         ->and($list->first())->toBeInstanceOf(WarehouseData::class)
         ->and($list->pluck('id')->toArray())->toBe([29999, 19999])
-        ->and($list->pluck('name')->toArray())->toBe(['Armazém Principal', 'Loja']);
+        ->and($list->pluck('name')->toArray())->toBe(['Armazém Principal', 'Loja'])
+        ->and($list->first()->phone)->toBe('210192029')
+        ->and($list->first()->email)->toBeNull();
 })->with('providers');
 
 test('keeps the extra response fields as additional data', function (Provider $provider) {

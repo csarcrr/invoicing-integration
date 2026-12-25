@@ -7,11 +7,13 @@ namespace CsarCrr\InvoicingIntegration\Data;
 use Carbon\Carbon;
 use CsarCrr\InvoicingIntegration\Contracts\DataNeedsValidation;
 use CsarCrr\InvoicingIntegration\Traits\HasMakeValidation;
+use CsarCrr\InvoicingIntegration\Traits\HidesAdditionalData;
 use Spatie\LaravelData\Data;
 
 class AddressData extends Data implements DataNeedsValidation
 {
     use HasMakeValidation;
+    use HidesAdditionalData;
 
     public function __construct(
         public ?string $address = null,

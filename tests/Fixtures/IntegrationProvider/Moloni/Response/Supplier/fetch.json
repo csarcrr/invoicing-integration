@@ -1,0 +1,22 @@
+{
+    "supplier_id": 1234,
+    "number": "F001",
+    "name": "Acme Supplies",
+    "vat": "508000000",
+    "address": "Rua das Flores, 10",
+    "city": "Porto",
+    "zip_code": "4000-100",
+    "country_id": 1,
+    "email": "orders@acme.test",
+    "website": "https://acme.test",
+    "phone": "220000000",
+    "language_id": 1,
+    "maturity_date_id": 1,
+    "payment_method_id": 1,
+    "qty_copies_document": 1,
+    "country": {
+        "country_id": 1,
+        "country": "Portugal",
+        "iso_3166_1": "pt"
+    }
+}

@@ -1,0 +1,16 @@
+[
+    {
+        "email": "owner@acme.test",
+        "user_id": 10,
+        "name": "Ana Silva",
+        "cellphone": "910000000",
+        "language_id": 1
+    },
+    {
+        "email": "seller@acme.test",
+        "user_id": 11,
+        "name": "Rui Costa",
+        "cellphone": "920000000",
+        "language_id": 1
+    }
+]

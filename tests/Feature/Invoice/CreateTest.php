@@ -5,9 +5,12 @@ declare(strict_types=1);
 use Carbon\Carbon;
 use CsarCrr\InvoicingIntegration\Data\InvoiceData;
 use CsarCrr\InvoicingIntegration\Data\ItemData;
+use CsarCrr\InvoicingIntegration\Data\MultibancoReferenceData;
 use CsarCrr\InvoicingIntegration\Data\PaymentData;
 use CsarCrr\InvoicingIntegration\Data\RelatedDocumentReferenceData;
+use CsarCrr\InvoicingIntegration\Data\SettledDocumentData;
 use CsarCrr\InvoicingIntegration\Enums\InvoiceType;
+use CsarCrr\InvoicingIntegration\Enums\MultibancoGateway;
 use CsarCrr\InvoicingIntegration\Enums\PaymentMethod;
 use CsarCrr\InvoicingIntegration\Enums\Provider;
 use CsarCrr\InvoicingIntegration\Exceptions\Providers\RequestFailedException;
@@ -130,6 +133,10 @@ test('sends each invoice type to the provider', function (Provider $provider, In
     [InvoiceType::Receipt, 'receipts/insert'],
     [InvoiceType::Transport, 'billsOfLading/insert'],
     [InvoiceType::CreditNote, 'creditNotes/insert'],
+    [InvoiceType::Quote, 'estimates/insert'],
+    [InvoiceType::Order, 'purchaseOrder/insert'],
+    [InvoiceType::DeliveryNote, 'deliveryNotes/insert'],
+    [InvoiceType::OwnAssetsMovementGuide, 'ownAssetsMovementGuides/insert'],
 ]);
 
 test('sends the invoice without a document type when no type is set', function (Provider $provider) {
@@ -264,4 +271,70 @@ test('fails when the provider rejects the credit note refund', function (Provide
         Provider::VENDUS => expect(fn () => $invoice->execute())->not->toThrow(RequestFailedException::class),
         Provider::MOLONI => expect(fn () => $invoice->execute())->toThrow(RequestFailedException::class, '2 net_value - Invalid value'),
     };
+})->with('providers');
+
+test('keeps the discounts and the date on the created invoice', function () {
+    Http::fake(mockResponse(fixtures()->response()->invoice()->files('full')));
+
+    $invoice = Invoice::create(InvoiceData::make([
+        'type' => InvoiceType::Invoice,
+        'items' => [ItemData::make(['reference' => 'reference-1'])],
+        'percentageDiscount' => 2.5,
+        'amountDiscount' => 150,
+        'date' => Carbon::create(2026, 10, 22),
+    ]))->execute()->get();
+
+    expect($invoice->percentageDiscount)->toBe(2.5)
+        ->and($invoice->amountDiscount)->toBe(150)
+        ->and($invoice->date?->toDateString())->toBe('2026-10-22');
+})->with('providers');
+
+test('keeps the reference and the document series on the created invoice', function () {
+    Http::fake(mockResponse(fixtures()->response()->invoice()->files('full')));
+
+    $invoice = Invoice::create(InvoiceData::make([
+        'type' => InvoiceType::Invoice,
+        'items' => [ItemData::make(['reference' => 'reference-1'])],
+        'reference' => 'ORDER-1',
+        'documentSeriesId' => 8003,
+    ]))->execute()->get();
+
+    expect($invoice->reference)->toBe('ORDER-1')
+        ->and($invoice->documentSeriesId)->toBe(8003);
+})->with('providers');
+
+test('keeps the settled documents on the created receipt', function (Provider $provider) {
+    fakeProviderPaymentMethods($provider);
+    Http::fake(mockResponse(fixtures()->response()->invoice()->files('full')));
+
+    $receipt = Invoice::create(InvoiceData::make([
+        'type' => InvoiceType::Receipt,
+        'payments' => [PaymentData::make(['method' => PaymentMethod::MONEY, 'amount' => 1000])],
+        'settledDocuments' => [SettledDocumentData::make(['documentId' => '98765'])->additional(['value' => 10])],
+    ]))->execute()->get();
+
+    $settledDocument = $receipt->settledDocuments?->first();
+
+    expect($receipt->settledDocuments)->toHaveCount(1)
+        ->and($settledDocument->documentId)->toBe('98765')
+        ->and($settledDocument->getAdditionalData())->toBe(['value' => 10]);
+})->with('providers');
+
+test('returns the generated multibanco reference', function (Provider $provider) {
+    $response = fixtures()->response()->invoice()->files('full');
+
+    Http::fake(mockResponse(match ($provider) {
+        Provider::VENDUS => [...$response, 'multibanco' => ['entity' => '10022', 'reference' => '222333444', 'amount' => '30.00']],
+        Provider::MOLONI => [...$response, 'mb_reference' => ['entity' => '10022', 'reference' => '222333444', 'value' => '30.00']],
+    }));
+
+    $invoice = Invoice::create(InvoiceData::make([
+        'type' => InvoiceType::Invoice,
+        'items' => [ItemData::make(['reference' => 'reference-1'])],
+        'multibancoReference' => MultibancoReferenceData::make(['gateway' => MultibancoGateway::Ifthenpay]),
+    ]))->execute()->get();
+
+    expect($invoice->multibancoReference->entity)->toBe('10022')
+        ->and($invoice->multibancoReference->reference)->toBe('222333444')
+        ->and($invoice->multibancoReference->amount)->toBe(3000);
 })->with('providers');

@@ -29,6 +29,9 @@ abstract class Client extends BaseClient
             'notes' => $client['notes'] ?? null,
             'country' => Str::upper($client['country']['iso_3166_1'] ?? ''),
             'reference' => $client['number'] ?? null,
-        ])->filter()->toArray());
+            'website' => $client['website'] ?? null,
+            'salesmanId' => $client['salesman_id'] ?? null,
+            'priceGroupId' => $client['price_class']['price_class_id'] ?? $client['price_class_id'] ?? null,
+        ])->filter()->toArray())->additional(collect($client)->except($this->supportedProperties)->toArray());
     }
 }

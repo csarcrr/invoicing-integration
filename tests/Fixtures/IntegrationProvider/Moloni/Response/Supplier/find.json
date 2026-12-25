@@ -1,0 +1,14 @@
+[
+    {
+        "supplier_id": 1234,
+        "number": "F001",
+        "name": "Acme Supplies",
+        "vat": "508000000"
+    },
+    {
+        "supplier_id": 1235,
+        "number": "F002",
+        "name": "Beta Supplies",
+        "vat": "509000000"
+    }
+]

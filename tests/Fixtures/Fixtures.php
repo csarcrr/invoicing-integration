@@ -106,6 +106,34 @@ class Fixtures
         return $this;
     }
 
+    public function supplier(): self
+    {
+        $this->path[] = 'Supplier';
+
+        return $this;
+    }
+
+    public function priceGroup(): self
+    {
+        $this->path[] = 'PriceGroup';
+
+        return $this;
+    }
+
+    public function user(): self
+    {
+        $this->path[] = 'User';
+
+        return $this;
+    }
+
+    public function salesman(): self
+    {
+        $this->path[] = 'Salesman';
+
+        return $this;
+    }
+
     public function unit(): self
     {
         $this->path[] = 'Unit';

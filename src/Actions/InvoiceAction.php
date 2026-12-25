@@ -46,8 +46,8 @@ final class InvoiceAction
     public function fetch(InvoiceData $invoice): ShouldFetchInvoice
     {
         return match ($this->providerConfiguration->getProvider()) {
-            Provider::VENDUS => new Fetch($invoice),
-            Provider::MOLONI => new MoloniFetch($invoice),
+            Provider::VENDUS => (new Fetch($invoice))->config($this->providerConfiguration->getConfig()),
+            Provider::MOLONI => (new MoloniFetch($invoice))->config($this->providerConfiguration->getConfig()),
         };
     }
 

@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace CsarCrr\InvoicingIntegration\Provider\Vendus\Invoice;
 
-use Carbon\Carbon;
 use CsarCrr\InvoicingIntegration\Contracts\IntegrationProvider\Invoice\ShouldCreateInvoice;
 use CsarCrr\InvoicingIntegration\Data\ClientData;
 use CsarCrr\InvoicingIntegration\Data\InvoiceData;
 use CsarCrr\InvoicingIntegration\Data\ItemData;
 use CsarCrr\InvoicingIntegration\Data\OutputData;
 use CsarCrr\InvoicingIntegration\Data\PaymentData;
+use CsarCrr\InvoicingIntegration\Data\SettledDocumentData;
 use CsarCrr\InvoicingIntegration\Enums\DueDateTerm;
 use CsarCrr\InvoicingIntegration\Enums\InvoiceType;
 use CsarCrr\InvoicingIntegration\Enums\ItemType;
@@ -76,7 +76,7 @@ class Create extends Invoice implements ShouldCreateInvoice
             'fileName' => $data['number'] ?? null,
         ]);
 
-        $this->data = InvoiceData::from([
+        $this->data = InvoiceData::make([
             'id' => (int) ($data['id'] ?? 0),
             'sequence' => (string) ($data['number'] ?? ''),
             'total' => (int) ((float) ($data['amount_gross'] ?? 0) * 100),
@@ -86,6 +86,13 @@ class Create extends Invoice implements ShouldCreateInvoice
             'items' => $this->data->items,
             'payments' => $this->data->payments,
             'type' => $this->data->type,
+            'percentageDiscount' => $this->data->percentageDiscount,
+            'amountDiscount' => $this->data->amountDiscount,
+            'date' => $this->data->date,
+            'settledDocuments' => $this->data->settledDocuments,
+            'reference' => $this->data->reference,
+            'documentSeriesId' => $this->data->documentSeriesId,
+            'multibancoReference' => $this->toMultibancoReference($data['multibanco'] ?? [], 'amount') ?? $this->data->multibancoReference,
         ]);
 
         $this->fillAdditionalProperties($data);
@@ -115,6 +122,13 @@ class Create extends Invoice implements ShouldCreateInvoice
         $this->buildNotes();
         $this->buildCreditNoteReason();
         $this->buildRelatedDocument();
+        $this->buildSettledDocuments();
+        $this->buildDate();
+        $this->buildDiscounts();
+        $this->buildReference();
+        $this->buildDocumentSeries();
+        $this->buildMultibancoGateway();
+        $this->buildOwnMultibancoReference();
         $this->buildMode();
 
         return $this->payload;
@@ -146,7 +160,7 @@ class Create extends Invoice implements ShouldCreateInvoice
             return;
         }
 
-        $this->payload->put('date_due', Carbon::now()->addDays($this->data->dueDate->value)->toDateString());
+        $this->payload->put('date_due', $this->issueDate()->addDays($this->data->dueDate->value)->toDateString());
     }
 
     protected function buildOutput(): void
@@ -252,6 +266,86 @@ class Create extends Invoice implements ShouldCreateInvoice
         }
 
         $this->payload->put('related_document_id', $this->data->relatedDocument);
+    }
+
+    protected function buildSettledDocuments(): void
+    {
+        if (is_null($this->data->settledDocuments) || $this->data->settledDocuments->isEmpty()) {
+            return;
+        }
+
+        $settled = $this->data->settledDocuments
+            ->map(fn (SettledDocumentData $document): array => ['document_number' => $document->documentId])
+            ->values()
+            ->all();
+
+        $this->payload->put('invoices', [...$this->payload->get('invoices', []), ...$settled]);
+    }
+
+    protected function buildDate(): void
+    {
+        if (is_null($this->data->date)) {
+            return;
+        }
+
+        $this->payload->put('date', $this->data->date->toDateString());
+    }
+
+    protected function buildDiscounts(): void
+    {
+        if (! is_null($this->data->percentageDiscount)) {
+            $this->payload->put('discount_percentage', $this->data->percentageDiscount);
+        }
+
+        if (! is_null($this->data->amountDiscount)) {
+            $this->payload->put('discount_amount', $this->data->amountDiscount / 100);
+        }
+    }
+
+    protected function buildReference(): void
+    {
+        if (is_null($this->data->reference)) {
+            return;
+        }
+
+        $this->payload->put('external_reference', $this->data->reference);
+    }
+
+    protected function buildDocumentSeries(): void
+    {
+        if (is_null($this->data->documentSeriesId)) {
+            return;
+        }
+
+        $this->payload->put('register_id', $this->data->documentSeriesId);
+    }
+
+    protected function buildMultibancoGateway(): void
+    {
+        $gateway = $this->data->multibancoReference?->gateway;
+
+        if (is_null($gateway)) {
+            return;
+        }
+
+        $this->payload->put($gateway->value, 'yes');
+    }
+
+    protected function buildOwnMultibancoReference(): void
+    {
+        $multibancoReference = $this->data->multibancoReference;
+
+        if (is_null($multibancoReference?->reference)) {
+            return;
+        }
+
+        $multibanco = collect([
+            'entity' => $multibancoReference->entity,
+            'reference' => $multibancoReference->reference,
+            'amount' => is_null($multibancoReference->amount) ? null : $multibancoReference->amount / 100,
+        ])->reject(fn (mixed $value): bool => is_null($value))->all();
+
+        $this->payload->put('multibanco', $multibanco);
     }
 
     /**
@@ -380,7 +474,7 @@ class Create extends Invoice implements ShouldCreateInvoice
         throw_if(Properties::isNotValid($client->vat), InvoiceRequiresClientVatException::class);
 
         $data = collect($client->toArray())
-            ->only(['id', 'name', 'email', 'country', 'city', 'address', 'phone', 'notes'])
+            ->only(['id', 'name', 'email', 'country', 'city', 'address', 'phone', 'notes', 'website'])
             ->all();
 
         if (! ($client->reference instanceof Optional)) {

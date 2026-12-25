@@ -8,6 +8,7 @@ use CsarCrr\InvoicingIntegration\Contracts\IntegrationProvider\Tax\ShouldFindTax
 use CsarCrr\InvoicingIntegration\Data\TaxData;
 use CsarCrr\InvoicingIntegration\Provider\Vendus\Tax;
 use CsarCrr\InvoicingIntegration\Traits\DetectsNoData;
+use CsarCrr\InvoicingIntegration\Traits\HasHiddenResults;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Http;
 
@@ -16,6 +17,7 @@ use function collect;
 class Find extends Tax implements ShouldFindTax
 {
     use DetectsNoData;
+    use HasHiddenResults;
 
     /** @var Collection<int, TaxData> */
     protected Collection $list;
@@ -29,7 +31,7 @@ class Find extends Tax implements ShouldFindTax
 
     public function execute(): static
     {
-        $response = Http::provider()->get($this->getUrl());
+        $response = Http::provider()->get($this->getUrl(), $this->getPayload()->toArray());
 
         if ($this->hasNoData($response)) {
             $this->list = collect();
@@ -53,6 +55,18 @@ class Find extends Tax implements ShouldFindTax
     public function get(): Collection
     {
         return $this->list;
+    }
+
+    /**
+     * @return Collection<string, mixed>
+     */
+    public function getPayload(): Collection
+    {
+        if (! $this->includesHidden) {
+            return collect();
+        }
+
+        return collect(['all' => 'yes']);
     }
 
     protected function buildUrl(): void

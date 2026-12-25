@@ -74,6 +74,9 @@ class Find extends Invoice implements ShouldFindInvoice
         $this->buildPagination();
         $this->buildType();
         $this->buildClient();
+        $this->buildDate();
+        $this->buildReference();
+        $this->buildDocumentSeries();
 
         return $this->payload;
     }
@@ -106,6 +109,34 @@ class Find extends Invoice implements ShouldFindInvoice
         }
 
         $this->payload->put('client_id', $client->id);
+    }
+
+    protected function buildDate(): void
+    {
+        if (is_null($this->data->date)) {
+            return;
+        }
+
+        $this->payload->put('since', $this->data->date->toDateString());
+        $this->payload->put('until', $this->data->date->toDateString());
+    }
+
+    protected function buildReference(): void
+    {
+        if (is_null($this->data->reference)) {
+            return;
+        }
+
+        $this->payload->put('external_reference', $this->data->reference);
+    }
+
+    protected function buildDocumentSeries(): void
+    {
+        if (is_null($this->data->documentSeriesId)) {
+            return;
+        }
+
+        $this->payload->put('register_id', $this->data->documentSeriesId);
     }
 
     protected function updatePaginationDetails(Response $results): void
