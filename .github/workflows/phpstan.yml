@@ -22,8 +22,7 @@ jobs:
       matrix:
         php-version:
           - '8.2'
-          - '8.3'
-          - '8.4'
+          - '8.6'
     steps:
       - name: Checkout
         uses: actions/checkout@v6
@@ -85,7 +84,7 @@ jobs:
           fi
 
       - name: Create branch, commit and push fixes
-        if: steps.changes.outputs.changed == 'true' && matrix.php-version == '8.4'
+        if: steps.changes.outputs.changed == 'true' && matrix.php-version == '8.6'
         env:
           BRANCH: ci/phpstan-autofix-${{ github.run_id }}
         run: |
@@ -97,7 +96,7 @@ jobs:
           git push --set-upstream origin "$BRANCH"
 
       - name: Create Pull Request (if changes) using gh
-        if: steps.changes.outputs.changed == 'true' && matrix.php-version == '8.4'
+        if: steps.changes.outputs.changed == 'true' && matrix.php-version == '8.6'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |

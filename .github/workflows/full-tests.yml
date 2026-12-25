@@ -16,7 +16,7 @@ jobs:
       matrix:
         include:
           - os: ubuntu-latest
-            php: 8.5
+            php: 8.6
             laravel: 13.*
             stability: prefer-stable
             testbench: 11.*
