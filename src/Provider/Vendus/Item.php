@@ -15,6 +15,7 @@ use CsarCrr\InvoicingIntegration\Provider\Item as BaseItem;
 abstract class Item extends BaseItem
 {
     use ParsesItemType;
+    use WrapsSingleEntries;
 
     /**
      * @param  array<string, mixed>  $item
@@ -48,16 +49,18 @@ abstract class Item extends BaseItem
     }
 
     /**
-     * @param  array<int, array<string, mixed>>  $stores
+     * @param  list<array<string, mixed>>|array<string, mixed>  $stores
      * @return array<int, ItemStockData>
      */
     protected function toItemStocks(?int $itemId, array $stores): array
     {
+        $entries = $this->toEntries($stores);
+
         return array_map(fn (array $store): ItemStockData => ItemStockData::make([
             'itemId' => $itemId,
             'warehouseId' => $store['store_id'],
             'quantity' => $store['stock'],
-        ])->additional(collect($store)->except(['store_id', 'stock'])->toArray()), $stores);
+        ])->additional(collect($store)->except(['store_id', 'stock'])->toArray()), $entries);
     }
 
     /**

@@ -7,6 +7,7 @@ namespace CsarCrr\InvoicingIntegration\Provider\Vendus\ItemStock;
 use Carbon\Carbon;
 use CsarCrr\InvoicingIntegration\Contracts\IntegrationProvider\ItemStock\ShouldFindItemStock;
 use CsarCrr\InvoicingIntegration\Data\StockMovementData;
+use CsarCrr\InvoicingIntegration\Provider\Vendus\WrapsSingleEntries;
 use CsarCrr\InvoicingIntegration\Traits\DetectsNoData;
 use CsarCrr\InvoicingIntegration\Traits\HasPaginator;
 use Illuminate\Http\Client\Response;
@@ -17,6 +18,7 @@ class Find implements ShouldFindItemStock
 {
     use DetectsNoData;
     use HasPaginator;
+    use WrapsSingleEntries;
 
     /** @var Collection<string, mixed> */
     protected Collection $payload;
@@ -43,7 +45,7 @@ class Find implements ShouldFindItemStock
 
         Http::handleUnwantedFailures($response);
 
-        /** @var array<int, array<string, mixed>> $movements */
+        /** @var list<array<string, mixed>>|array<string, mixed> $movements */
         $movements = $response->json();
 
         $this->updatePaginationDetails($response);
@@ -86,11 +88,12 @@ class Find implements ShouldFindItemStock
     }
 
     /**
-     * @param  array<int, array<string, mixed>>  $movements
+     * @param  list<array<string, mixed>>|array<string, mixed>  $movements
      */
     protected function updateResults(array $movements): void
     {
-        $this->list = collect($movements)->map(fn (array $movement) => $this->toStockMovementData($movement))->values();
+        $entries = $this->toEntries($movements);
+        $this->list = collect($entries)->map(fn (array $movement) => $this->toStockMovementData($movement))->values();
     }
 
     /**

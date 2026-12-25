@@ -7,6 +7,7 @@ namespace CsarCrr\InvoicingIntegration\Provider\Vendus\Salesman;
 use CsarCrr\InvoicingIntegration\Contracts\IntegrationProvider\Salesman\ShouldFindSalesman;
 use CsarCrr\InvoicingIntegration\Data\SalesmanData;
 use CsarCrr\InvoicingIntegration\Provider\Vendus\Salesman;
+use CsarCrr\InvoicingIntegration\Provider\Vendus\WrapsSingleEntries;
 use CsarCrr\InvoicingIntegration\Traits\DetectsNoData;
 use CsarCrr\InvoicingIntegration\Traits\HasPaginator;
 use Illuminate\Http\Client\Response;
@@ -17,6 +18,7 @@ class Find extends Salesman implements ShouldFindSalesman
 {
     use DetectsNoData;
     use HasPaginator;
+    use WrapsSingleEntries;
 
     /** @var Collection<string, mixed> */
     protected Collection $payload;
@@ -45,11 +47,12 @@ class Find extends Salesman implements ShouldFindSalesman
 
         Http::handleUnwantedFailures($response);
 
-        /** @var array<int, array<string, mixed>> $salesmen */
+        /** @var list<array<string, mixed>>|array<string, mixed> $salesmen */
         $salesmen = $response->json();
 
         $this->updatePaginationDetails($response);
-        $this->list = collect($salesmen)->map(fn (array $salesman) => $this->toSalesmanData($salesman))->values();
+        $entries = $this->toEntries($salesmen);
+        $this->list = collect($entries)->map(fn (array $salesman) => $this->toSalesmanData($salesman))->values();
 
         return $this;
     }

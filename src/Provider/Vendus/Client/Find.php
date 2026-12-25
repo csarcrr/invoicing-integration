@@ -11,6 +11,7 @@ use CsarCrr\InvoicingIntegration\Enums\Property;
 use CsarCrr\InvoicingIntegration\Enums\Provider;
 use CsarCrr\InvoicingIntegration\Helpers\Properties;
 use CsarCrr\InvoicingIntegration\Provider\Vendus\Client;
+use CsarCrr\InvoicingIntegration\Provider\Vendus\WrapsSingleEntries;
 use CsarCrr\InvoicingIntegration\Traits\DetectsNoData;
 use CsarCrr\InvoicingIntegration\Traits\HasPaginator;
 use CsarCrr\InvoicingIntegration\Traits\HasSearch;
@@ -25,6 +26,7 @@ class Find extends Client implements ShouldFindClient
     use DetectsNoData;
     use HasPaginator;
     use HasSearch;
+    use WrapsSingleEntries;
 
     /** @var Collection<string, mixed> */
     protected Collection $payload;
@@ -133,11 +135,12 @@ class Find extends Client implements ShouldFindClient
     }
 
     /**
-     * @param  array<int, array<string, mixed>>  $results
+     * @param  list<array<string, mixed>>|array<string, mixed>  $results
      */
     protected function updateResults(array $results): void
     {
-        $this->list = collect($results)->map(fn (array $item) => $this->toListedClient($item))->values();
+        $entries = $this->toEntries($results);
+        $this->list = collect($entries)->map(fn (array $item) => $this->toListedClient($item))->values();
     }
 
     /**

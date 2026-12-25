@@ -7,6 +7,7 @@ namespace CsarCrr\InvoicingIntegration\Provider\Vendus\Tax;
 use CsarCrr\InvoicingIntegration\Contracts\IntegrationProvider\Tax\ShouldFindTax;
 use CsarCrr\InvoicingIntegration\Data\TaxData;
 use CsarCrr\InvoicingIntegration\Provider\Vendus\Tax;
+use CsarCrr\InvoicingIntegration\Provider\Vendus\WrapsSingleEntries;
 use CsarCrr\InvoicingIntegration\Traits\DetectsNoData;
 use CsarCrr\InvoicingIntegration\Traits\HasHiddenResults;
 use Illuminate\Support\Collection;
@@ -18,6 +19,7 @@ class Find extends Tax implements ShouldFindTax
 {
     use DetectsNoData;
     use HasHiddenResults;
+    use WrapsSingleEntries;
 
     /** @var Collection<int, TaxData> */
     protected Collection $list;
@@ -41,10 +43,11 @@ class Find extends Tax implements ShouldFindTax
 
         Http::handleUnwantedFailures($response);
 
-        /** @var array<int, array<string, mixed>> $results */
+        /** @var list<array<string, mixed>>|array<string, mixed> $results */
         $results = $response->json();
 
-        $this->list = collect($results)->map(fn (array $tax) => $this->toTaxData($tax))->values();
+        $entries = $this->toEntries($results);
+        $this->list = collect($entries)->map(fn (array $tax) => $this->toTaxData($tax))->values();
 
         return $this;
     }

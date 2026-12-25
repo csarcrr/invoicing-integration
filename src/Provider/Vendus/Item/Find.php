@@ -124,13 +124,13 @@ class Find extends Item implements ShouldFindItem
     }
 
     /**
-     * @param  array<int, array<string, mixed>>|array<string, mixed>  $results
+     * @param  list<array<string, mixed>>|array<string, mixed>  $results
      */
     protected function updateResults(array $results): void
     {
-        $items = array_is_list($results) ? $results : [$results];
+        $entries = $this->toEntries($results);
 
-        $this->list = collect($items)
+        $this->list = collect($entries)
             ->map(fn (array $item) => $this->toItemData($item['id'] ?? null, $item))
             ->values();
     }

@@ -7,6 +7,7 @@ namespace CsarCrr\InvoicingIntegration\Provider\Vendus\PriceGroup;
 use CsarCrr\InvoicingIntegration\Contracts\IntegrationProvider\PriceGroup\ShouldFindPriceGroup;
 use CsarCrr\InvoicingIntegration\Data\PriceGroupData;
 use CsarCrr\InvoicingIntegration\Provider\Vendus\PriceGroup;
+use CsarCrr\InvoicingIntegration\Provider\Vendus\WrapsSingleEntries;
 use CsarCrr\InvoicingIntegration\Traits\DetectsNoData;
 use CsarCrr\InvoicingIntegration\Traits\HasPaginator;
 use Illuminate\Http\Client\Response;
@@ -17,6 +18,7 @@ class Find extends PriceGroup implements ShouldFindPriceGroup
 {
     use DetectsNoData;
     use HasPaginator;
+    use WrapsSingleEntries;
 
     /** @var Collection<string, mixed> */
     protected Collection $payload;
@@ -45,11 +47,12 @@ class Find extends PriceGroup implements ShouldFindPriceGroup
 
         Http::handleUnwantedFailures($response);
 
-        /** @var array<int, array<string, mixed>> $priceGroups */
+        /** @var list<array<string, mixed>>|array<string, mixed> $priceGroups */
         $priceGroups = $response->json();
 
         $this->updatePaginationDetails($response);
-        $this->list = collect($priceGroups)->map(fn (array $priceGroup) => $this->toPriceGroupData($priceGroup))->values();
+        $entries = $this->toEntries($priceGroups);
+        $this->list = collect($entries)->map(fn (array $priceGroup) => $this->toPriceGroupData($priceGroup))->values();
 
         return $this;
     }

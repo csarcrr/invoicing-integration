@@ -145,10 +145,11 @@ class Find extends Invoice implements ShouldFindInvoice
     }
 
     /**
-     * @param  array<int, array<string, mixed>>  $results
+     * @param  list<array<string, mixed>>|array<string, mixed>  $results
      */
     protected function updateResults(array $results): void
     {
-        $this->list = collect($results)->map(fn (array $item) => $this->toInvoiceData($item))->values();
+        $entries = $this->toEntries($results);
+        $this->list = collect($entries)->map(fn (array $item) => $this->toInvoiceData($item))->values();
     }
 }

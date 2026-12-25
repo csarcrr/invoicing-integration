@@ -7,6 +7,7 @@ namespace CsarCrr\InvoicingIntegration\Provider\Vendus\Supplier;
 use CsarCrr\InvoicingIntegration\Contracts\IntegrationProvider\Supplier\ShouldFindSupplier;
 use CsarCrr\InvoicingIntegration\Data\SupplierData;
 use CsarCrr\InvoicingIntegration\Provider\Vendus\Supplier;
+use CsarCrr\InvoicingIntegration\Provider\Vendus\WrapsSingleEntries;
 use CsarCrr\InvoicingIntegration\Traits\DetectsNoData;
 use CsarCrr\InvoicingIntegration\Traits\HasPaginator;
 use CsarCrr\InvoicingIntegration\Traits\HasSearch;
@@ -19,6 +20,7 @@ class Find extends Supplier implements ShouldFindSupplier
     use DetectsNoData;
     use HasPaginator;
     use HasSearch;
+    use WrapsSingleEntries;
 
     /** @var Collection<string, mixed> */
     protected Collection $payload;
@@ -48,7 +50,7 @@ class Find extends Supplier implements ShouldFindSupplier
 
         Http::handleUnwantedFailures($response);
 
-        /** @var array<int, array<string, mixed>> $suppliers */
+        /** @var list<array<string, mixed>>|array<string, mixed> $suppliers */
         $suppliers = $response->json();
 
         $this->updatePaginationDetails($response);
@@ -93,10 +95,11 @@ class Find extends Supplier implements ShouldFindSupplier
     }
 
     /**
-     * @param  array<int, array<string, mixed>>  $suppliers
+     * @param  list<array<string, mixed>>|array<string, mixed>  $suppliers
      */
     protected function updateResults(array $suppliers): void
     {
-        $this->list = collect($suppliers)->map(fn (array $supplier) => $this->toSupplierData($supplier))->values();
+        $entries = $this->toEntries($suppliers);
+        $this->list = collect($entries)->map(fn (array $supplier) => $this->toSupplierData($supplier))->values();
     }
 }
