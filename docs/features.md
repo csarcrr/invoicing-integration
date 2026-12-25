@@ -85,7 +85,7 @@ Features for managing the taxes stored in the provider.
 |             | Vendus | Moloni | Invoice Express |
 | ----------- | ------------ | ------ | --------------- |
 | Create Tax  | ❌           | ✅     | ❌              |
-| List Taxes  | ❌           | ✅     | ❌              |
+| List Taxes  | ✅           | ✅     | ❌              |
 | List Tax Exemptions | ✅    | ✅     | ❌              |
 
 ## Category Management

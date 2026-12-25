@@ -28,7 +28,7 @@ $exempt = Tax::find()->execute()->get()
 | Operation           | Vendus | Moloni | Invoice Express |
 | ------------------- | ------------ | ------ | --------------- |
 | Create Tax          | ❌           | ✅     | ❌              |
-| Find Taxes          | ❌           | ✅     | ❌              |
+| Find Taxes          | ✅           | ✅     | ❌              |
 | Find Tax Exemptions | ✅           | ✅     | ❌              |
 
-On Vendus both tax operations throw `OperationNotSupportedException`: Vendus takes the tax code (`NOR`, `ISE`, ...), not a tax record ID. `TaxExemption::find()` works on both providers. Tax exemption codes are listed by [Finding Tax Exemptions](finding-tax-exemptions.md).
+On Vendus `Tax::create()` throws `OperationNotSupportedException`, because Vendus has no endpoint to create a tax. Vendus items take the tax code (`NOR`, `ISE`, ...), not a tax record ID. Tax exemption codes are listed by [Finding Tax Exemptions](finding-tax-exemptions.md).

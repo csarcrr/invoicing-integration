@@ -12,6 +12,7 @@ use CsarCrr\InvoicingIntegration\Enums\Provider;
 use CsarCrr\InvoicingIntegration\Exceptions\Providers\OperationNotSupportedException;
 use CsarCrr\InvoicingIntegration\Provider\Moloni\Tax\Create;
 use CsarCrr\InvoicingIntegration\Provider\Moloni\Tax\Find;
+use CsarCrr\InvoicingIntegration\Provider\Vendus\Tax\Find as VendusFind;
 
 final class TaxAction
 {
@@ -30,7 +31,7 @@ final class TaxAction
     public function find(): ShouldFindTax
     {
         return match ($this->provider->getProvider()) {
-            Provider::VENDUS => throw new OperationNotSupportedException,
+            Provider::VENDUS => new VendusFind,
             Provider::MOLONI => new Find,
         };
     }

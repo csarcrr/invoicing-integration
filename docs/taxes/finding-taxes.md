@@ -20,7 +20,7 @@ foreach ($results->get() as $tax) {
 ```
 
 - `get()` returns a `Collection` of `TaxData` instances.
-- `Tax::find()` takes no filters and has no pagination: the provider returns every tax in one response.
+- `Tax::find()` takes no filters and has no pagination: the provider returns the taxes in one response.
 
 ## Moloni
 
@@ -41,7 +41,18 @@ An account can hold several taxes of the same type, one per fiscal zone (`PT`, `
 
 ## Vendus
 
-Not supported: `Tax::find()` throws `OperationNotSupportedException`.
+The request is sent to `GET taxes`. Each row is mapped as:
+
+| Vendus field | `TaxData`                                |
+| ------------ | ---------------------------------------- |
+| `id`         | `type`, and the additional data `id`     |
+| `title`      | `name`                                   |
+| `rate`       | `rate`                                   |
+| `country`    | `fiscalZone`                             |
+
+The Vendus `id` is a tax code (`NOR`, `INT`, `RED`, `ISE`, `OUT`), not a number, so `TaxData->id` is `null`. Read the raw code with `getAdditionalData()['id']`. A code with no `ItemTax` case maps to a `null` `type`. Vendus returns no exemption reason, so `exemptionReason` is `null`.
+
+The endpoint's `all` filter is not exposed, so the provider default applies. When Vendus reports no data, `get()` is empty.
 
 ## Reference
 

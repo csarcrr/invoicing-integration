@@ -1,0 +1,26 @@
+[
+    {
+        "id": "NOR",
+        "rate": 23,
+        "country": "PT",
+        "title": "IVA Normal"
+    },
+    {
+        "id": "INT",
+        "rate": 13,
+        "country": "PT",
+        "title": "IVA Intermédio"
+    },
+    {
+        "id": "RED",
+        "rate": 6,
+        "country": "PT",
+        "title": "IVA Reduzido"
+    },
+    {
+        "id": "ISE",
+        "rate": 0,
+        "country": "PT",
+        "title": "Isento"
+    }
+]

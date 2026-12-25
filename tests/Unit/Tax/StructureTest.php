@@ -18,11 +18,6 @@ it('is an instance of the correct when creating a tax', function (Provider $prov
     };
 })->with('providers');
 
-it('is an instance of the correct when finding taxes', function (Provider $provider) {
-    $find = fn () => Tax::find();
-
-    match ($provider) {
-        Provider::VENDUS => expect($find)->toThrow(OperationNotSupportedException::class),
-        Provider::MOLONI => expect($find())->toBeInstanceOf(ShouldFindTax::class),
-    };
+it('is an instance of the correct when finding taxes', function () {
+    expect(Tax::find())->toBeInstanceOf(ShouldFindTax::class);
 })->with('providers');

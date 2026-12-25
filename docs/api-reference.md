@@ -327,7 +327,7 @@ use CsarCrr\InvoicingIntegration\Contracts\IntegrationProvider\Company\ShouldFin
 
 ## Tax (Facade)
 
-Entry point for managing the taxes stored in the provider. Supported on Moloni; Vendus throws `OperationNotSupportedException`. Not to be confused with the [`ItemTax` enum](#itemtax).
+Entry point for managing the taxes stored in the provider. `find()` is supported on Vendus and Moloni; `create()` is supported on Moloni, and Vendus throws `OperationNotSupportedException`. Not to be confused with the [`ItemTax` enum](#itemtax).
 
 ```php
 use CsarCrr\InvoicingIntegration\Facades\Tax;
@@ -1002,7 +1002,7 @@ use CsarCrr\InvoicingIntegration\Data\TaxData;
 | Property          | Type                  | Description                                          |
 | ----------------- | --------------------- | ---------------------------------------------------- |
 | `name`            | `string`              | Required. Name of the tax                            |
-| `id`              | `?int`                | Provider-assigned tax ID                             |
+| `id`              | `?int`                | Provider-assigned tax ID, `null` on Vendus           |
 | `rate`            | `?float`              | Rate in percent                                      |
 | `type`            | `?ItemTax`            | Kind of VAT, `null` when the tax is not VAT          |
 | `fiscalZone`      | `?string`             | Fiscal zone, e.g. `PT`, `PT-AC`, `PT-MA`             |
