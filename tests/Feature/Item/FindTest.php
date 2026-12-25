@@ -151,6 +151,18 @@ test('maps the vendus items onto the item list', function () {
         ->and($list->last()->enabled)->toBeFalse();
 });
 
+test('reads a vendus response with one product outside a list', function () {
+    mockConfiguration(Provider::VENDUS);
+
+    Http::fake(mockResponse(fixtures()->response()->item()->files('fetch')));
+
+    $items = Item::find(ItemData::make(['barcode' => 'barcode-1']))->execute()->get();
+
+    expect($items)->toHaveCount(1)
+        ->and($items->first()->id)->toBe(1542)
+        ->and($items->first()->barcode)->toBe('barcode-1');
+});
+
 test('maps the moloni products onto the item list', function () {
     mockConfiguration(Provider::MOLONI);
 

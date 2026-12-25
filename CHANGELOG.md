@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.8.1] - 2026-12-25
+
+### Fixed
+
+- On Vendus, `Item::find()` no longer throws a `TypeError` when the response is a single product instead of a list.
+
 ## [0.8.0] - 2026-12-25
 
 ### Added
@@ -110,6 +116,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Vendus invoices with an item `note`, item `percentageDiscount` or a `dueDate` were rejected: they are now sent as `text`, `discount_percentage` and `date_due`.
 - Vendus `Client::create()` stored `Array` in unset text fields.
 
-[Unreleased]: https://github.com/csarcrr/invoicing-integration/compare/v0.8.0...HEAD
+[Unreleased]: https://github.com/csarcrr/invoicing-integration/compare/v0.8.1...HEAD
+[0.8.1]: https://github.com/csarcrr/invoicing-integration/compare/v0.8.0...v0.8.1
 [0.8.0]: https://github.com/csarcrr/invoicing-integration/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/csarcrr/invoicing-integration/compare/v0.6.2...v0.7.0
