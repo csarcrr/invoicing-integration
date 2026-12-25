@@ -26,7 +26,14 @@ it('throws when Moloni rejects a new write operation', function (callable $opera
     fn () => Supplier::create(SupplierData::make(['name' => 'Supplier']))->execute(),
     fn () => Supplier::update(SupplierData::make(['id' => 1, 'name' => 'Supplier']))->execute(),
     fn () => PriceGroup::create(PriceGroupData::make(['name' => 'Retail']))->execute(),
+    fn () => ItemStock::move(StockMovementData::make(['itemId' => 1, 'quantity' => 1]))->execute(),
     fn () => ItemStock::transfer(StockMovementData::make(['itemId' => 1, 'quantity' => 1, 'warehouseId' => 1, 'destinationWarehouseId' => 2]))->execute(),
     fn () => Warehouse::update(WarehouseData::make(['id' => 1, 'name' => 'Warehouse']))->execute(),
     fn () => Category::delete(CategoryData::make(['id' => 1]))->execute(),
 ])->throws(RequestFailedException::class);
+
+it('includes the reply when Moloni refuses a stock movement without a message', function () {
+    Http::fake(mockResponse(['status' => 'refused']));
+
+    ItemStock::move(StockMovementData::make(['itemId' => 1, 'quantity' => 1]))->execute();
+})->throws(RequestFailedException::class, '{"status":"refused"}');

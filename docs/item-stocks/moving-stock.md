@@ -48,6 +48,8 @@ The movement is sent to `productStocks/insert`:
 | `warehouseId`          | `warehouse_id` (only sent when set)      |
 | `notes`                | `notes` (only sent when set)             |
 
+A response whose `valid` is not `1` throws `RequestFailedException` with the `message` from Moloni, or with the full reply when there is no `message`.
+
 The returned `product_stock_id` is set as `id`. To read the stock after the movement, use `Item::fetch()`. See [Getting an Item](../items/getting-an-item.md#stock).
 
 ## Vendus

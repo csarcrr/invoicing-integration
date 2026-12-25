@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.8.3] - 2026-12-25
+
+### Fixed
+
+- `ItemStock::move()` on Moloni throws `RequestFailedException` when Moloni refuses the movement.
+
 ## [0.8.2] - 2026-12-25
 
 ### Fixed
@@ -122,7 +128,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Vendus invoices with an item `note`, item `percentageDiscount` or a `dueDate` were rejected: they are now sent as `text`, `discount_percentage` and `date_due`.
 - Vendus `Client::create()` stored `Array` in unset text fields.
 
-[Unreleased]: https://github.com/csarcrr/invoicing-integration/compare/v0.8.2...HEAD
+[Unreleased]: https://github.com/csarcrr/invoicing-integration/compare/v0.8.3...HEAD
+[0.8.3]: https://github.com/csarcrr/invoicing-integration/compare/v0.8.2...v0.8.3
 [0.8.2]: https://github.com/csarcrr/invoicing-integration/compare/v0.8.1...v0.8.2
 [0.8.1]: https://github.com/csarcrr/invoicing-integration/compare/v0.8.0...v0.8.1
 [0.8.0]: https://github.com/csarcrr/invoicing-integration/compare/v0.7.0...v0.8.0
