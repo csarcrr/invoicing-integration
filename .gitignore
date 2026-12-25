@@ -37,3 +37,5 @@ testbench.yaml
 # project related
 *.env
 .php-version
+
+.agents/
