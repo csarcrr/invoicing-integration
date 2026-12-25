@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-25
+
 ### Added
 
 - `Supplier::create()`, `fetch()`, `find()` and `update()` with `SupplierData`, on Vendus and Moloni.
@@ -24,6 +26,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `ItemData` fields `stockCategory` (`StockCategory`) and `minimumStock`. `ItemData->stock` is sent as opening stock on create.
 - `WarehouseData` fields `phone` and `email`.
 - `StockMovementData->destinationWarehouseId`.
+
+### Changed
+
+- **Breaking:** `CompanyData->name` is now `?string`.
+- **Breaking:** `ItemData->percentageDiscount` can be a `float`.
+- **Breaking:** `ItemStockData->itemId` is now `?int`.
+- **Breaking:** `toArray()` on `PaymentData`, `TransportData` and `AddressData` no longer includes additional data; read it with `getAdditionalData()`.
+- **Breaking:** an exhaustive `match` on `InvoiceType` needs the four new cases.
+- **Breaking:** the `ShouldFindTax` contract now requires `withHidden()` and `getPayload()`, and `ShouldFindClient` requires `search()`. This affects your own implementations of them.
+- `Invoice::fetch()` now fills items, payments, client, notes, date, discounts and transport. On Moloni it sends an extra payment method or country request when the document has them.
+- `Client::find()` results keep unmapped response fields as additional data.
+- On Moloni, `expiration_date` defaults to the document date when `date` is set.
+- `ClientData->salesmanId` is now also sent to Vendus, as `manager_id`, and is filled when a client is read on Vendus and Moloni.
+
+## [0.7.0] - 2026-12-25
+
+### Added
+
 - `PaymentMethod::create()` on Vendus. The Vendus-only fields `change` and `status`, and a `type` code with no `PaymentMethod` case, are read from additional data.
 - `Tax::find()` on Vendus. Vendus identifies a tax by its code, so `id` is `null` and the code is kept in additional data as `id`.
 - `Company::find()` on Vendus, which returns the account the API key belongs to.
@@ -50,25 +70,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `Unit::find()` to list the provider's units on Moloni and Vendus.
 - `Tax::find()` and `Tax::create()` on Moloni.
 - `Company::find()` on Moloni, to list the companies the user has access to.
-- `ClientData` fields `paymentMethodId` and `paymentDay`, sent to Moloni only, and `salesmanId`, sent to Moloni and Vendus and filled when a client is read.
+- `Item::update()` to edit a stored item on Moloni and Vendus. A `null` field is left unchanged.
+- `ClientData` fields `paymentMethodId`, `paymentDay` and `salesmanId`, sent to Moloni only.
 
 ### Changed
 
-- **Breaking:** `CompanyData->name` is now `?string`.
-- **Breaking:** `ItemData->percentageDiscount` can be a `float`.
-- **Breaking:** `ItemStockData->itemId` is now `?int`.
-- **Breaking:** `toArray()` on `PaymentData`, `TransportData` and `AddressData` no longer includes additional data; read it with `getAdditionalData()`.
-- **Breaking:** an exhaustive `match` on `InvoiceType` needs the four new cases.
-- `Invoice::fetch()` now fills items, payments, client, notes, date, discounts and transport. On Moloni it sends an extra payment method or country request when the document has them.
-- `Client::find()` results keep unmapped response fields as additional data.
-- On Moloni, `expiration_date` defaults to the document date when `date` is set.
+- **Breaking:** `make()` on the DTOs no longer runs validation rules such as email format, numeric ranges and country codes. The provider's own error reaches you instead.
+- **Breaking:** Moloni `Item::create()` sends the 0% tax set in `MOLONI_TAX_EXEMPT_ID` for `ItemTax::EXEMPT`, instead of no taxes. Exempt invoice lines still send no taxes.
+- **Breaking:** Moloni `Invoice::create()` looks up a client without an `id` by its VAT number, and throws `CouldNotFindCustomerByVatException` when no customer matches. `MOLONI_NO_VAT_CLIENT_ID` is used only when the invoice has no client.
 - **Breaking:** the result getters are renamed to `get()`: `getInvoice()`, `getClient()`, `getItem()`, `getCategory()`, `getUnit()`, `getWarehouse()`, `getMovement()`, `getOutput()`, `getTax()`, `getPaymentMethod()`, `getDueDate()`, `getLanguage()` and `getCountry()`. `getList()` on find operations is also `get()`.
 - **Breaking:** the `get` operation is renamed to `fetch`: `Client::get()`, `Item::get()`, `Invoice::get()` and `Category::get()` are now `Client::fetch()`, `Item::fetch()`, `Invoice::fetch()` and `Category::fetch()`. Their contracts are `ShouldFetchClient`, `ShouldFetchItem`, `ShouldFetchInvoice` and `ShouldFetchCategory`.
-- `InvoiceData::$type` is now `?InvoiceType` and no longer defaults to `FT`. Without a type, Vendus requests do not send `type`, Moloni `Invoice::create()` posts to `documents/insert` and Moloni `Invoice::find()` lists from `documents/getAll`. An unknown document type in a provider response is `null` instead of `FT`.
+- **Breaking:** `InvoiceData::$type` is now `?InvoiceType` and no longer defaults to `FT`. Without a type, Vendus requests do not send `type`, Moloni `Invoice::create()` posts to `documents/insert` and Moloni `Invoice::find()` lists from `documents/getAll`. An unknown document type in a provider response is `null` instead of `FT`.
 - `InvoiceData::$dueDate` is sent on any document type. Setting it on a type other than FT no longer throws; the provider decides whether to accept it.
-- Vendus requests now use API v1.2 (`https://www.vendus.pt/ws/v1.2/`). Item fields in `getAdditionalData()` use the v1.2 nested names: `prices.gross`, `tax.id`, `tax.exemption`, `tax.exemption_law`, `stock.control`, `stock.stores`.
+- **Breaking:** Vendus requests now use API v1.2 (`https://www.vendus.pt/ws/v1.2/`). Item fields in `getAdditionalData()` use the v1.2 nested names: `prices.gross`, `tax.id`, `tax.exemption`, `tax.exemption_law`, `stock.control`, `stock.stores`.
 - Vendus no longer sets `ClientData->date` from responses, because v1.2 does not return it. The `date` filter of `Client::find()` still works.
-- `ItemData->taxExemptionReason` and `TaxData->exemptionReason` are now `?string` and take the provider's exemption code (e.g. `'M04'`).
+- **Breaking:** `ItemData->taxExemptionReason` and `TaxData->exemptionReason` are now `?string` and take the provider's exemption code (e.g. `'M04'`).
 - **Breaking:** `ClientData->externalReference` is renamed to `reference`.
 - **Breaking:** Vendus sends `VENDUS_MODE` as `mode` when it is set. The valid values are `normal` and `tests`; `production` is rejected.
 - **Breaking:** Vendus receipts (RG) take the invoice number (its `sequence`, e.g. `FT 01P2025/1`) as `relatedDocument`, not its `id`.
@@ -83,6 +99,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Removed
 
+- **Breaking:** `MissingClientDataException`. Moloni's own error is thrown when a required client field is missing.
 - **Breaking:** the `TaxExemptionReason` enum and its `laws()` helper. Pass the exemption code as a string and get the codes from `TaxExemption::find()`. This affects Vendus as well as Moloni.
 
 ### Fixed
@@ -93,4 +110,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Vendus invoices with an item `note`, item `percentageDiscount` or a `dueDate` were rejected: they are now sent as `text`, `discount_percentage` and `date_due`.
 - Vendus `Client::create()` stored `Array` in unset text fields.
 
-[Unreleased]: https://github.com/csarcrr/invoicing-integration/compare/v0.6.2...HEAD
+[Unreleased]: https://github.com/csarcrr/invoicing-integration/compare/v0.8.0...HEAD
+[0.8.0]: https://github.com/csarcrr/invoicing-integration/compare/v0.7.0...v0.8.0
+[0.7.0]: https://github.com/csarcrr/invoicing-integration/compare/v0.6.2...v0.7.0

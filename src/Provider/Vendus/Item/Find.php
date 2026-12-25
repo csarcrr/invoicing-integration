@@ -45,7 +45,7 @@ class Find extends Item implements ShouldFindItem
      */
     public function execute(): static
     {
-        $request = Http::provider()->get('/products/', $this->getPayload());
+        $request = Http::provider()->get('/products/', $this->getPayload()->toArray());
 
         if ($this->hasNoData($request)) {
             $this->updatePaginationDetails($request);

@@ -41,7 +41,7 @@ class Find extends Client implements ShouldFindClient
 
     public function execute(): static
     {
-        $request = Http::provider()->get('/clients', $this->getPayload());
+        $request = Http::provider()->get('/clients', $this->getPayload()->toArray());
 
         if ($this->hasNoData($request)) {
             $this->updatePaginationDetails($request);
