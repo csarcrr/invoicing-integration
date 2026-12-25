@@ -33,6 +33,7 @@ trait HasMakeValidation
     }
 
     /**
+     * @param  iterable<int|string, mixed>  $items
      * @return array<int|string, array<string, mixed>>
      */
     protected static function collectAdditionalDataByIndex(iterable $items): array
@@ -50,7 +51,9 @@ trait HasMakeValidation
     protected static function restoreItemsAdditionalData(self $built, array $itemsAdditionalData): self
     {
         foreach ($itemsAdditionalData as $property => $additionalDataByIndex) {
-            $items = collect($built->{$property});
+            /** @var iterable<int|string, Data> $builtItems */
+            $builtItems = $built->{$property};
+            $items = collect($builtItems);
 
             foreach ($additionalDataByIndex as $index => $additionalData) {
                 $items->get($index)->additional($additionalData);
