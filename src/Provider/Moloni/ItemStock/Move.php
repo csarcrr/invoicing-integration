@@ -7,11 +7,13 @@ namespace CsarCrr\InvoicingIntegration\Provider\Moloni\ItemStock;
 use Carbon\Carbon;
 use CsarCrr\InvoicingIntegration\Contracts\IntegrationProvider\ItemStock\ShouldMoveItemStock;
 use CsarCrr\InvoicingIntegration\Data\StockMovementData;
+use CsarCrr\InvoicingIntegration\Exceptions\Providers\RequestFailedException;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Http;
 use InvalidArgumentException;
 
 use function collect;
+use function throw_if;
 
 class Move implements ShouldMoveItemStock
 {
@@ -28,6 +30,12 @@ class Move implements ShouldMoveItemStock
         $response = Http::provider()->post('productStocks/insert', $this->getPayload()->toArray());
 
         Http::handleUnwantedFailures($response);
+
+        throw_if(
+            (int) $response->json('valid', 0) !== 1,
+            RequestFailedException::class,
+            (string) $response->json('message', 'Stock could not be moved. Reply: '.$response->body())
+        );
 
         $this->movement->id = $response->json('product_stock_id');
 
