@@ -41,7 +41,7 @@ class Find extends Invoice implements ShouldFindInvoice
 
     public function execute(): static
     {
-        $request = Http::provider()->get($this->getUrl(), $this->getPayload());
+        $request = Http::provider()->get($this->getUrl(), $this->getPayload()->toArray());
 
         if ($this->hasNoData($request)) {
             $this->updatePaginationDetails($request);
