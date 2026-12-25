@@ -7,10 +7,13 @@ namespace CsarCrr\InvoicingIntegration\Provider\Vendus\Client;
 use Carbon\Carbon;
 use CsarCrr\InvoicingIntegration\Contracts\IntegrationProvider\Client\ShouldFindClient;
 use CsarCrr\InvoicingIntegration\Data\ClientData;
+use CsarCrr\InvoicingIntegration\Enums\Property;
+use CsarCrr\InvoicingIntegration\Enums\Provider;
 use CsarCrr\InvoicingIntegration\Helpers\Properties;
 use CsarCrr\InvoicingIntegration\Provider\Vendus\Client;
 use CsarCrr\InvoicingIntegration\Traits\DetectsNoData;
 use CsarCrr\InvoicingIntegration\Traits\HasPaginator;
+use CsarCrr\InvoicingIntegration\Traits\HasSearch;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Http;
@@ -21,6 +24,7 @@ class Find extends Client implements ShouldFindClient
 {
     use DetectsNoData;
     use HasPaginator;
+    use HasSearch;
 
     /** @var Collection<string, mixed> */
     protected Collection $payload;
@@ -32,6 +36,7 @@ class Find extends Client implements ShouldFindClient
     {
         $this->data = $client ?? ClientData::from([]);
         $this->payload = collect();
+        $this->supportedProperties = Provider::VENDUS->supportedProperties(Property::Client);
     }
 
     public function execute(): static
@@ -67,6 +72,7 @@ class Find extends Client implements ShouldFindClient
     public function getPayload(): Collection
     {
         $this->buildPagination();
+        $this->buildSearch();
         $this->buildVat();
         $this->buildName();
         $this->buildEmail();
@@ -80,6 +86,15 @@ class Find extends Client implements ShouldFindClient
     protected function buildPagination(): void
     {
         $this->payload->put('page', $this->getCurrentPage());
+    }
+
+    protected function buildSearch(): void
+    {
+        if (is_null($this->search)) {
+            return;
+        }
+
+        $this->payload->put('q', $this->search);
     }
 
     private function buildVat(): void
@@ -122,6 +137,16 @@ class Find extends Client implements ShouldFindClient
      */
     protected function updateResults(array $results): void
     {
-        $this->list = collect($results)->map(fn (array $item) => $this->toClientData($item))->values();
+        $this->list = collect($results)->map(fn (array $item) => $this->toListedClient($item))->values();
+    }
+
+    /**
+     * @param  array<string, mixed>  $client
+     */
+    protected function toListedClient(array $client): ClientData
+    {
+        $additional = collect($client)->except($this->supportedProperties)->toArray();
+
+        return $this->toClientData($client)->additional($additional);
     }
 }

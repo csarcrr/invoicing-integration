@@ -6,12 +6,14 @@ namespace CsarCrr\InvoicingIntegration\Data;
 
 use CsarCrr\InvoicingIntegration\Contracts\DataNeedsValidation;
 use CsarCrr\InvoicingIntegration\Traits\HasMakeValidation;
+use CsarCrr\InvoicingIntegration\Traits\HidesAdditionalData;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Optional;
 
 class TransportData extends Data implements DataNeedsValidation
 {
     use HasMakeValidation;
+    use HidesAdditionalData;
 
     public function __construct(
         public AddressData $origin,

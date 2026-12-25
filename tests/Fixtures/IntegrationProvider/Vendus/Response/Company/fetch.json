@@ -1,0 +1,10 @@
+{
+    "id": 99,
+    "company": "Acme Lda",
+    "fiscal_id": "508000000",
+    "address": "Rua das Flores, 10",
+    "postal_code": "4000-100",
+    "city": "Porto",
+    "email": "geral@acme.test",
+    "country": "PT"
+}

@@ -35,9 +35,7 @@ class Create extends Warehouse implements ShouldCreateWarehouse
         /** @var array<string, mixed> $store */
         $store = $response->json();
 
-        $this->data = WarehouseData::make(
-            ['id' => (int) $store['id']] + $this->data->toArray()
-        )->additional(collect($store)->except(['id', 'title'])->toArray());
+        $this->data = $this->toSentWarehouseData($store);
 
         return $this;
     }
@@ -62,8 +60,8 @@ class Create extends Warehouse implements ShouldCreateWarehouse
 
     protected function buildPayload(): void
     {
-        $this->payload->put('title', $this->data->name);
-        $this->payload->put('type', 'warehouse');
+        $this->buildName();
+        $this->buildType();
 
         if (! is_null($this->data->address)) {
             $this->payload->put('address', $this->data->address);
@@ -76,5 +74,34 @@ class Create extends Warehouse implements ShouldCreateWarehouse
         if (! is_null($this->data->postalCode)) {
             $this->payload->put('postalcode', $this->data->postalCode);
         }
+
+        if (! is_null($this->data->phone)) {
+            $this->payload->put('phone', $this->data->phone);
+        }
+
+        if (! is_null($this->data->email)) {
+            $this->payload->put('email', $this->data->email);
+        }
+    }
+
+    protected function buildName(): void
+    {
+        $this->payload->put('title', $this->data->name);
+    }
+
+    protected function buildType(): void
+    {
+        $this->payload->put('type', 'warehouse');
+    }
+
+    /**
+     * @param  array<string, mixed>  $store
+     */
+    protected function toSentWarehouseData(array $store): WarehouseData
+    {
+        $returned = $this->toWarehouseData($store);
+        $sent = collect($this->data->toArray())->whereNotNull()->all();
+
+        return WarehouseData::make(['id' => $returned->id] + $sent + $returned->toArray())->additional($returned->getAdditionalData());
     }
 }

@@ -40,3 +40,31 @@ it('does not send the reference when the client has none', function (Provider $p
         Provider::MOLONI => 'number',
     }))->toBeFalse();
 })->with('providers');
+
+it('sends the client website and price group', function (Provider $provider) {
+    $payload = Client::update(ClientData::from([
+        'id' => '99999',
+        'name' => 'Alberto Albertino',
+        'website' => 'https://www.dominio.pt',
+        'priceGroupId' => 3,
+    ]))->getPayload();
+
+    expect($payload->get('website'))->toBe('https://www.dominio.pt')
+        ->and($payload->get(match ($provider) {
+            Provider::VENDUS => 'price_group_id',
+            Provider::MOLONI => 'price_class_id',
+        }))->toBe(3);
+})->with('providers');
+
+it('sends the client salesman', function (Provider $provider) {
+    $payload = Client::update(ClientData::from([
+        'id' => '99999',
+        'name' => 'Alberto Albertino',
+        'salesmanId' => 4,
+    ]))->getPayload();
+
+    expect($payload->get(match ($provider) {
+        Provider::VENDUS => 'manager_id',
+        Provider::MOLONI => 'salesman_id',
+    }))->toBe(4);
+})->with('providers');

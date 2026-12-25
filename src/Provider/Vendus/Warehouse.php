@@ -20,6 +20,8 @@ abstract class Warehouse extends Base
         return WarehouseData::make([
             'id' => (int) $warehouse['id'],
             'name' => $warehouse['title'],
-        ])->additional(collect($warehouse)->except(['id', 'title'])->toArray());
+            'phone' => ($warehouse['phone'] ?? null) ?: null,
+            'email' => ($warehouse['email'] ?? null) ?: null,
+        ])->additional(collect($warehouse)->except(['id', 'title', 'phone', 'email'])->toArray());
     }
 }

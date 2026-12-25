@@ -1,0 +1,19 @@
+{
+    "total": 10,
+    "stores": [
+        {
+            "store_id": 1,
+            "store_title": "Main",
+            "is_warehouse": "yes",
+            "stock": 6,
+            "stock_alert": 0
+        },
+        {
+            "store_id": 2,
+            "store_title": "Backup",
+            "is_warehouse": "yes",
+            "stock": 4,
+            "stock_alert": 0
+        }
+    ]
+}

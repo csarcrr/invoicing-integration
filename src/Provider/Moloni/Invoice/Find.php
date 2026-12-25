@@ -63,6 +63,9 @@ class Find extends Invoice implements ShouldFindInvoice
     {
         $this->buildPagination();
         $this->buildClient();
+        $this->buildDate();
+        $this->buildReference();
+        $this->buildDocumentSeries();
 
         return $this->payload;
     }
@@ -77,6 +80,10 @@ class Find extends Invoice implements ShouldFindInvoice
             InvoiceType::Receipt => 'receipts/getAll',
             InvoiceType::Transport => 'billsOfLading/getAll',
             InvoiceType::CreditNote => 'creditNotes/getAll',
+            InvoiceType::Quote => 'estimates/getAll',
+            InvoiceType::Order => 'purchaseOrder/getAll',
+            InvoiceType::DeliveryNote => 'deliveryNotes/getAll',
+            InvoiceType::OwnAssetsMovementGuide => 'ownAssetsMovementGuides/getAll',
         };
     }
 
@@ -95,6 +102,33 @@ class Find extends Invoice implements ShouldFindInvoice
         }
 
         $this->payload->put('customer_id', (int) $client->id);
+    }
+
+    protected function buildDate(): void
+    {
+        if (is_null($this->data->date)) {
+            return;
+        }
+
+        $this->payload->put('date', $this->data->date->toDateString());
+    }
+
+    protected function buildReference(): void
+    {
+        if (is_null($this->data->reference)) {
+            return;
+        }
+
+        $this->payload->put('your_reference', $this->data->reference);
+    }
+
+    protected function buildDocumentSeries(): void
+    {
+        if (is_null($this->data->documentSeriesId)) {
+            return;
+        }
+
+        $this->payload->put('document_set_id', $this->data->documentSeriesId);
     }
 
     /**

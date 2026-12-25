@@ -7,6 +7,7 @@ use CsarCrr\InvoicingIntegration\Data\InvoiceData;
 use CsarCrr\InvoicingIntegration\Data\ItemData;
 use CsarCrr\InvoicingIntegration\Data\PaymentData;
 use CsarCrr\InvoicingIntegration\Data\RelatedDocumentReferenceData;
+use CsarCrr\InvoicingIntegration\Data\SettledDocumentData;
 use CsarCrr\InvoicingIntegration\Enums\InvoiceType;
 use CsarCrr\InvoicingIntegration\Enums\PaymentMethod;
 use CsarCrr\InvoicingIntegration\Enums\Provider;
@@ -76,3 +77,49 @@ it('transforms to provider payload with credit note related document', function 
 
     expect($invoice->getPayload())->toMatchArray($data);
 })->with('providers', ['nc_related_document']);
+
+it('sends the settled documents of a receipt', function (Provider $provider) {
+    fakeProviderPaymentMethods($provider);
+
+    $payload = Invoice::create(InvoiceData::make([
+        'type' => InvoiceType::Receipt,
+        'payments' => [PaymentData::from(['amount' => 1000, 'method' => PaymentMethod::CREDIT_CARD])],
+        'settledDocuments' => [
+            SettledDocumentData::make(['documentId' => '98765'])->additional(['value' => 4.5]),
+            SettledDocumentData::make(['documentId' => '98766'])->additional(['value' => 5.5]),
+        ],
+    ]))->getPayload();
+
+    match ($provider) {
+        Provider::VENDUS => expect($payload->get('invoices'))->toBe([
+            ['document_number' => '98765'],
+            ['document_number' => '98766'],
+        ]),
+        Provider::MOLONI => expect($payload->get('associated_documents'))->toBe([
+            ['associated_id' => 98765, 'value' => 4.5],
+            ['associated_id' => 98766, 'value' => 5.5],
+        ]),
+    };
+})->with('providers');
+
+it('sends the related document together with the settled documents', function (Provider $provider) {
+    fakeProviderPaymentMethods($provider);
+
+    $payload = Invoice::create(InvoiceData::make([
+        'type' => InvoiceType::Receipt,
+        'payments' => [PaymentData::from(['amount' => 1000, 'method' => PaymentMethod::CREDIT_CARD])],
+        'relatedDocument' => '99999999',
+        'settledDocuments' => [SettledDocumentData::make(['documentId' => '98765'])->additional(['value' => 5.5])],
+    ]))->getPayload();
+
+    match ($provider) {
+        Provider::VENDUS => expect($payload->get('invoices'))->toBe([
+            ['document_number' => '99999999'],
+            ['document_number' => '98765'],
+        ]),
+        Provider::MOLONI => expect($payload->get('associated_documents'))->toBe([
+            ['associated_id' => 99999999, 'value' => 10.0],
+            ['associated_id' => 98765, 'value' => 5.5],
+        ]),
+    };
+})->with('providers');

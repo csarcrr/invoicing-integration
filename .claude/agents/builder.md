@@ -14,13 +14,13 @@ You execute one brief for the `csarcrr/invoicing-integration` Laravel package. T
 2. Read every file the brief lists before editing anything.
 3. Before writing a test, docs page, or class, read one existing sibling of the same kind and copy its structure.
 4. Touch only the files the brief names. Change only the lines the brief requires.
-5. Check each `Done when:` item by reading the result (Read, Grep, `graft grep`). Never run commands to verify.
+5. Check each `Done when:` item by reading the result (Read, Grep). Never run commands to verify.
 
 ## Hard rules
 
 - Never run tests, lint, format, or analysis: no `composer test`, `pest`, `phpunit`, `phpstan`, `pint`, `composer analyse`, `composer format`, `composer complete`.
 - Never commit, stage, or run any git command that changes state.
-- Use Bash only for read-only commands: `graft ask`, `graft grep`, `graft skeleton`, `graft callers`, `ls`, `find`.
+- Use Bash only for read-only commands: `ls`, `find`.
 - Read `AGENTS.md` (the portable rules, already loaded for Claude) and the `.agents/rules/*.md` files that match what you edit.
 
 ## PHP style

@@ -9,6 +9,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `Supplier::create()`, `fetch()`, `find()` and `update()` with `SupplierData`, on Vendus and Moloni.
+- `PriceGroup::create()` and `find()` with `PriceGroupData`, on Vendus and Moloni.
+- `User::find()` with `UserData`, on Vendus and Moloni.
+- `ItemStock::transfer()` and `ItemStock::find()`, `Warehouse::update()`, `Category::delete()` and `Company::fetch()`, on Vendus and Moloni.
+- `InvoiceType` cases `Quote` (`OT`), `Order` (`EC`), `DeliveryNote` (`GR`) and `OwnAssetsMovementGuide` (`GA`).
+- `InvoiceData` fields `percentageDiscount`, `amountDiscount`, `date` and `settledDocuments` (`SettledDocumentData`). `date` also filters `Invoice::find()` to one day.
+- `InvoiceData` fields `reference` and `documentSeriesId`, sent on create, returned by `Invoice::fetch()` and `Invoice::find()`, and accepted as `Invoice::find()` filters.
+- `InvoiceData->multibancoReference` (`MultibancoReferenceData`, `MultibancoGateway`) to generate a Multibanco reference when creating a document.
+- `Salesman::find()` with `SalesmanData`, on Vendus and Moloni.
+- `ItemData->suppliers` (`ItemSupplierData`) with the item's suppliers and cost, on create, update and read.
+- `withHidden()` on `Tax::find()`, to include the taxes the provider hides by default.
+- `ClientData` fields `website` and `priceGroupId`, and `search()` on `Client::find()`.
+- `ItemData` fields `stockCategory` (`StockCategory`) and `minimumStock`. `ItemData->stock` is sent as opening stock on create.
+- `WarehouseData` fields `phone` and `email`.
+- `StockMovementData->destinationWarehouseId`.
 - `PaymentMethod::create()` on Vendus. The Vendus-only fields `change` and `status`, and a `type` code with no `PaymentMethod` case, are read from additional data.
 - `Tax::find()` on Vendus. Vendus identifies a tax by its code, so `id` is `null` and the code is kept in additional data as `id`.
 - `Company::find()` on Vendus, which returns the account the API key belongs to.
@@ -35,10 +50,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `Unit::find()` to list the provider's units on Moloni and Vendus.
 - `Tax::find()` and `Tax::create()` on Moloni.
 - `Company::find()` on Moloni, to list the companies the user has access to.
-- `ClientData` fields `paymentMethodId`, `paymentDay` and `salesmanId`, sent to Moloni only.
+- `ClientData` fields `paymentMethodId` and `paymentDay`, sent to Moloni only, and `salesmanId`, sent to Moloni and Vendus and filled when a client is read.
 
 ### Changed
 
+- **Breaking:** `CompanyData->name` is now `?string`.
+- **Breaking:** `ItemData->percentageDiscount` can be a `float`.
+- **Breaking:** `ItemStockData->itemId` is now `?int`.
+- **Breaking:** `toArray()` on `PaymentData`, `TransportData` and `AddressData` no longer includes additional data; read it with `getAdditionalData()`.
+- **Breaking:** an exhaustive `match` on `InvoiceType` needs the four new cases.
+- `Invoice::fetch()` now fills items, payments, client, notes, date, discounts and transport. On Moloni it sends an extra payment method or country request when the document has them.
+- `Client::find()` results keep unmapped response fields as additional data.
+- On Moloni, `expiration_date` defaults to the document date when `date` is set.
 - **Breaking:** the result getters are renamed to `get()`: `getInvoice()`, `getClient()`, `getItem()`, `getCategory()`, `getUnit()`, `getWarehouse()`, `getMovement()`, `getOutput()`, `getTax()`, `getPaymentMethod()`, `getDueDate()`, `getLanguage()` and `getCountry()`. `getList()` on find operations is also `get()`.
 - **Breaking:** the `get` operation is renamed to `fetch`: `Client::get()`, `Item::get()`, `Invoice::get()` and `Category::get()` are now `Client::fetch()`, `Item::fetch()`, `Invoice::fetch()` and `Category::fetch()`. Their contracts are `ShouldFetchClient`, `ShouldFetchItem`, `ShouldFetchInvoice` and `ShouldFetchCategory`.
 - `InvoiceData::$type` is now `?InvoiceType` and no longer defaults to `FT`. Without a type, Vendus requests do not send `type`, Moloni `Invoice::create()` posts to `documents/insert` and Moloni `Invoice::find()` lists from `documents/getAll`. An unknown document type in a provider response is `null` instead of `FT`.

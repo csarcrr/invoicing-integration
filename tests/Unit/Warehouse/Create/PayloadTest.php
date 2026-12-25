@@ -65,3 +65,17 @@ it('sends the code from the additional data', function (Provider $provider) {
         Provider::MOLONI => expect($payload->get('code'))->toBe('ARM1'),
     };
 })->with('providers');
+
+it('sends warehouse contact fields', function (Provider $provider) {
+    $payload = Warehouse::create(WarehouseData::make([
+        'name' => 'Loja',
+        'phone' => '210000000',
+        'email' => 'loja@example.com',
+    ]))->getPayload();
+
+    expect($payload->get('phone'))->toBe('210000000')
+        ->and($payload->get(match ($provider) {
+            Provider::VENDUS => 'email',
+            Provider::MOLONI => 'contact_email',
+        }))->toBe('loja@example.com');
+})->with('providers');

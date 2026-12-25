@@ -21,6 +21,7 @@ foreach (Warehouse::find()->execute()->get() as $warehouse) {
 | ---------------- | ----------------------------------------------- |
 | Create warehouse | [Creating a Warehouse](creating-a-warehouse.md) |
 | Find warehouses  | [Finding Warehouses](finding-warehouses.md)     |
+| Update warehouse | [Updating a Warehouse](updating-a-warehouse.md) |
 
 ## Provider support
 
@@ -28,3 +29,4 @@ foreach (Warehouse::find()->execute()->get() as $warehouse) {
 | ---------------- | ------------ | ------ | --------------- |
 | Create Warehouse | ✅           | ✅     | ❌              |
 | Find Warehouses  | ✅           | ✅     | ❌              |
+| Update Warehouse | ✅           | ✅     | ❌              |

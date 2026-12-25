@@ -75,6 +75,14 @@ On Moloni, `tax` is the `ItemTax` whose `MOLONI_TAX_*_ID` matches `taxes[0].tax_
 
 On Moloni, the request sends `with_invisible=1`, so products with `visibility_id` `0` are returned too.
 
+### Stock category and minimum stock
+
+`stockCategory` is mapped from Vendus `stock.type` and Moloni `at_product_category`. `minimumStock` is mapped from Moloni `minimum_stock`; on Vendus read the `alert` key in the additional data of each `stock` entry.
+
+### Suppliers and cost
+
+`suppliers` is a `Collection` of `ItemSupplierData`, empty when the item has none. On Vendus it has at most one entry, with `cost` from `prices.supply` and `reference` from `supplier_code`. On Moloni each entry comes from `suppliers[]`, and `supplierId` is also set.
+
 ### Stock
 
 `stock` is a `Collection` of `ItemStockData`, one entry per warehouse:

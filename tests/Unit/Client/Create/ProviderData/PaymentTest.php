@@ -23,7 +23,7 @@ it('sends the client payment method, payment day and salesman', function (Provid
             ->and($payload->get('salesman_id'))->toBe(4),
         Provider::VENDUS => expect($payload->has('payment_method_id'))->toBeFalse()
             ->and($payload->has('payment_day'))->toBeFalse()
-            ->and($payload->has('salesman_id'))->toBeFalse(),
+            ->and($payload->get('manager_id'))->toBe(4),
     };
 })->with('providers');
 
@@ -37,5 +37,6 @@ it('does not send the payment method, payment day and salesman when the client h
 
     expect($payload->has('payment_method_id'))->toBeFalse()
         ->and($payload->has('payment_day'))->toBeFalse()
-        ->and($payload->has('salesman_id'))->toBeFalse();
+        ->and($payload->has('salesman_id'))->toBeFalse()
+        ->and($payload->has('manager_id'))->toBeFalse();
 })->with('providers');

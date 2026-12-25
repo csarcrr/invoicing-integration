@@ -11,6 +11,7 @@ use CsarCrr\InvoicingIntegration\Enums\Provider;
 use CsarCrr\InvoicingIntegration\Helpers\Properties;
 use CsarCrr\InvoicingIntegration\Provider\Moloni\Client;
 use CsarCrr\InvoicingIntegration\Traits\HasPaginator;
+use CsarCrr\InvoicingIntegration\Traits\HasSearch;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Http;
 
@@ -19,6 +20,7 @@ use function collect;
 class Find extends Client implements ShouldFindClient
 {
     use HasPaginator;
+    use HasSearch;
 
     /** @var Collection<string, mixed> */
     protected Collection $payload;
@@ -36,6 +38,7 @@ class Find extends Client implements ShouldFindClient
     public function execute(): static
     {
         $endpoint = match ($this->searchFilter()->keys()->first()) {
+            'search' => 'customers/getBySearch',
             'vat' => 'customers/getByVat',
             'email' => 'customers/getByEmail',
             'number' => 'customers/getByNumber',
@@ -77,6 +80,7 @@ class Find extends Client implements ShouldFindClient
     protected function searchFilter(): Collection
     {
         return collect([
+            'search' => $this->search,
             'vat' => $this->data->vat,
             'email' => $this->data->email,
             'number' => $this->data->reference,

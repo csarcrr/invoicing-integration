@@ -20,6 +20,7 @@ foreach (Category::find()->execute()->get() as $category) {
 | Find categories   | [Finding Categories](finding-categories.md) |
 | Get a category    | [Getting a Category](getting-a-category.md) |
 | Update a category | [Updating a Category](updating-a-category.md) |
+| Delete a category | [Deleting a Category](deleting-a-category.md) |
 
 ## Provider support
 
@@ -29,3 +30,4 @@ foreach (Category::find()->execute()->get() as $category) {
 | Find Categories | ✅           | ✅     | ❌              |
 | Get Category    | ✅           | ✅     | ❌              |
 | Update Category | ✅           | ✅     | ❌              |
+| Delete Category | ✅           | ✅     | ❌              |

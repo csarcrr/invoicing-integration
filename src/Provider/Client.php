@@ -13,6 +13,4 @@ use CsarCrr\InvoicingIntegration\Data\ClientData;
  * @extends Base<ClientData>
  */
 #[AllowDynamicProperties]
-class Client extends Base
-{
-}
+class Client extends Base {}

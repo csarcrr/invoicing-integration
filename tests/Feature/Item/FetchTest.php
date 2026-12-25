@@ -4,6 +4,7 @@ use CsarCrr\InvoicingIntegration\Data\ItemData;
 use CsarCrr\InvoicingIntegration\Data\ItemStockData;
 use CsarCrr\InvoicingIntegration\Enums\ItemType;
 use CsarCrr\InvoicingIntegration\Enums\Provider;
+use CsarCrr\InvoicingIntegration\Enums\StockCategory;
 use CsarCrr\InvoicingIntegration\Enums\Tax\ItemTax;
 use CsarCrr\InvoicingIntegration\Enums\Unit;
 use CsarCrr\InvoicingIntegration\Exceptions\Providers\RequestFailedException;
@@ -280,3 +281,49 @@ test('fails when moloni has no item with the id', function () {
 
     Item::fetch(ItemData::make(['id' => 1]))->execute();
 })->throws(RequestFailedException::class);
+
+test('maps the stock category and the minimum stock', function (Provider $provider) {
+    $response = fixtures()->response()->item()->files('fetch');
+
+    match ($provider) {
+        Provider::VENDUS => $response['stock'] = [...$response['stock'], 'type' => 'A', 'stores' => [['store_id' => 1, 'stock' => 40, 'alert' => 3]]],
+        Provider::MOLONI => $response = [...$response, 'at_product_category' => 'A', 'minimum_stock' => 3],
+    };
+
+    Http::fake(mockResponse($response));
+
+    $data = Item::fetch(ItemData::make(['id' => 1542]))->execute()->get();
+
+    expect($data->stockCategory)->toBe(StockCategory::FinishedProduct);
+
+    match ($provider) {
+        Provider::VENDUS => expect($data->stock->first()->getAdditionalData())->toBe(['alert' => 3]),
+        Provider::MOLONI => expect($data->minimumStock)->toBe(3),
+    };
+})->with('providers');
+
+test('maps the item supplier and cost', function (Provider $provider) {
+    $response = fixtures()->response()->item()->files('fetch');
+
+    Http::fake(mockResponse(match ($provider) {
+        Provider::VENDUS => [...$response, 'supplier_code' => 'SUP-11', 'prices' => [...$response['prices'], 'supply' => '9.50']],
+        Provider::MOLONI => [...$response, 'suppliers' => [['product_id' => 1542, 'supplier_id' => 7, 'cost_price' => 9.5, 'reference' => 'SUP-11']]],
+    }));
+
+    $supplier = Item::fetch(ItemData::make(['id' => 1542]))->execute()->get()->suppliers->first();
+
+    expect($supplier->cost)->toBe(950)
+        ->and($supplier->reference)->toBe('SUP-11')
+        ->and($supplier->supplierId)->toBe(match ($provider) {
+            Provider::VENDUS => null,
+            Provider::MOLONI => 7,
+        });
+})->with('providers');
+
+test('leaves the suppliers empty when the item has none', function () {
+    Http::fake(mockResponse(fixtures()->response()->item()->files('fetch')));
+
+    $data = Item::fetch(ItemData::make(['id' => 1542]))->execute()->get();
+
+    expect($data->suppliers)->toBeEmpty();
+})->with('providers');

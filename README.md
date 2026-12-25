@@ -21,9 +21,10 @@ This package solves that by giving you:
 
 ## Highlights
 
-- Fluent builders for all fiscal document types (FT, FR, FS, RG, NC, GT)
+- Fluent builders for all fiscal document types (FT, FR, FS, RG, NC, GT, quotes, orders, delivery notes and own assets movement guides)
 - DTO-first workflows via `InvoiceData`, so requests/responses share the same typed object
 - First-class client management via the `Client` facade (create, get, update, delete, find)
+- Suppliers, price groups, users, stock transfers and more through the same API
 - Strongly typed DTOs powered by `spatie/laravel-data`
 - Built-in PDF / ESC/POS outputs with secure file persistence helpers
 - Centralized HTTP error handling and provider configuration facades

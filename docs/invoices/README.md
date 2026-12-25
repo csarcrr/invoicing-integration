@@ -18,6 +18,10 @@ Portuguese fiscal invoicing uses different document types depending on when the 
 | `InvoiceType::Receipt` | RG | Confirming payment for a previously issued FT |
 | `InvoiceType::CreditNote` | NC | Refunding money — returns, corrections, cancellations |
 | `InvoiceType::Transport` | GT | Transport/shipping documentation for goods in transit |
+| `InvoiceType::Quote` | OT | Quote |
+| `InvoiceType::Order` | EC | Order |
+| `InvoiceType::DeliveryNote` | GR | Delivery note |
+| `InvoiceType::OwnAssetsMovementGuide` | GA | Movement of own assets |
 
 ### How to decide
 

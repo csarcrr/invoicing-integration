@@ -155,7 +155,7 @@ $status = $client->status;
 
 $additional = $client->getAdditionalData();
 
-$priceGroup = $additional['price_group']['title'] ?? null;
+$priceGroupName = $additional['price_group']['title'] ?? null; // Vendus; the id is $client->priceGroupId
 $balance = $additional['balance'] ?? null;
 ```
 

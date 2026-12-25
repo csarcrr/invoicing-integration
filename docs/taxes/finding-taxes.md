@@ -22,6 +22,16 @@ foreach ($results->get() as $tax) {
 - `get()` returns a `Collection` of `TaxData` instances.
 - `Tax::find()` takes no filters and has no pagination: the provider returns the taxes in one response.
 
+## Hidden taxes
+
+The provider can leave some taxes out of the list. Call `withHidden()` to include them:
+
+```php
+$results = Tax::find()->withHidden()->execute();
+```
+
+It sends `all=yes` to Vendus and `with_invisible=1` to Moloni.
+
 ## Moloni
 
 The request is sent to `taxes/getAll`. Each row is mapped as:
@@ -52,7 +62,7 @@ The request is sent to `GET taxes`. Each row is mapped as:
 
 The Vendus `id` is a tax code (`NOR`, `INT`, `RED`, `ISE`, `OUT`), not a number, so `TaxData->id` is `null`. Read the raw code with `getAdditionalData()['id']`. A code with no `ItemTax` case maps to a `null` `type`. Vendus returns no exemption reason, so `exemptionReason` is `null`.
 
-The endpoint's `all` filter is not exposed, so the provider default applies. When Vendus reports no data, `get()` is empty.
+When Vendus reports no data, `get()` is empty.
 
 ## Reference
 

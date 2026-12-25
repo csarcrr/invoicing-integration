@@ -97,11 +97,14 @@ This package facilitates invoicing provider API usage and is not intended to ser
 - [Updating a Category](categories/updating-a-category.md)
 - [Finding Categories](categories/finding-categories.md)
 - [Getting a Category](categories/getting-a-category.md)
+- [Deleting a Category](categories/deleting-a-category.md)
 
 ### Item Stocks
 
 - [Overview](item-stocks/README.md)
 - [Moving Stock](item-stocks/moving-stock.md)
+- [Transferring Stock](item-stocks/transferring-stock.md)
+- [Finding Stock Movements](item-stocks/finding-stock.md)
 
 ### Clients
 
@@ -112,10 +115,35 @@ This package facilitates invoicing provider API usage and is not intended to ser
 - [Getting a Client](clients/getting-a-client.md)
 - [Finding Clients](clients/finding-clients.md)
 
+### Suppliers
+
+- [Overview](suppliers/README.md)
+- [Creating a Supplier](suppliers/creating-a-supplier.md)
+- [Getting a Supplier](suppliers/getting-a-supplier.md)
+- [Finding Suppliers](suppliers/finding-suppliers.md)
+- [Updating a Supplier](suppliers/updating-a-supplier.md)
+
+### Price Groups
+
+- [Overview](price-groups/README.md)
+- [Creating a Price Group](price-groups/creating-a-price-group.md)
+- [Finding Price Groups](price-groups/finding-price-groups.md)
+
+### Users
+
+- [Overview](users/README.md)
+- [Finding Users](users/finding-users.md)
+
+### Salesmen
+
+- [Overview](salesmen/README.md)
+- [Finding Salesmen](salesmen/finding-salesmen.md)
+
 ### Companies
 
 - [Overview](companies/README.md)
 - [Finding Companies](companies/finding-companies.md)
+- [Getting a Company](companies/getting-a-company.md)
 
 ### Due Dates
 
@@ -147,6 +175,7 @@ This package facilitates invoicing provider API usage and is not intended to ser
 - [Overview](warehouses/README.md)
 - [Creating a Warehouse](warehouses/creating-a-warehouse.md)
 - [Finding Warehouses](warehouses/finding-warehouses.md)
+- [Updating a Warehouse](warehouses/updating-a-warehouse.md)
 
 ### Document Types
 

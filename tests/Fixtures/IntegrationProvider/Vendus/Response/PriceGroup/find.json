@@ -1,0 +1,12 @@
+[
+    {
+        "id": 54,
+        "title": "Retail",
+        "is_default": "yes"
+    },
+    {
+        "id": 55,
+        "title": "VIP",
+        "is_default": "no"
+    }
+]

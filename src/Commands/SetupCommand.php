@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace CsarCrr\InvoicingIntegration\Commands;
 
-use CsarCrr\InvoicingIntegration\Commands\Setup\Vendus;
 use CsarCrr\InvoicingIntegration\Commands\Setup\Moloni;
+use CsarCrr\InvoicingIntegration\Commands\Setup\Vendus;
 use CsarCrr\InvoicingIntegration\Enums\Provider;
 use Illuminate\Console\Command;
 

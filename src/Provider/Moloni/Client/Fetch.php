@@ -49,10 +49,7 @@ class Fetch extends Client implements ShouldFetchClient
 
         throw_if($this->hasNoData($request), RequestFailedException::class, 'Client not found.');
 
-        $data = $request->json();
-
-        $this->fillProperties($data);
-        $this->fillAdditionalProperties($data);
+        $this->fillProperties($request->json());
 
         return $this;
     }

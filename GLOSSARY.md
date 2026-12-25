@@ -23,7 +23,7 @@ Any fiscal document issued through a provider, whatever its document type.
 _Avoid_: Document, bill
 
 **Document Type**:
-The Portuguese fiscal category of an invoice: FT (Fatura), FR (Fatura-Recibo), FS (Fatura Simplificada), RG (Recibo), GT (Guia de Transporte) or NC (Nota de Crédito).
+The Portuguese fiscal category of an invoice: FT (Fatura), FR (Fatura-Recibo), FS (Fatura Simplificada), RG (Recibo), GT (Guia de Transporte), NC (Nota de Crédito), OT (Orçamento, a quote), EC (Encomenda, an order), GR (Guia de Remessa, a delivery note) or GA (Guia de Movimentação de Ativos Próprios, an own assets movement guide). The codes are the Vendus ones.
 _Avoid_: Invoice type, kind
 
 **Receipt**:
@@ -41,6 +41,9 @@ The free-text justification a credit note must carry.
 A document (GT) that accompanies goods in transit from an origin to a destination.
 _Avoid_: Bill of lading, delivery note
 
+**Settled Document**:
+One of the invoices a receipt pays. A receipt can have several.
+
 **Related Document**:
 A previously issued invoice that a receipt or credit note refers to.
 _Avoid_: Parent document, linked invoice
@@ -50,8 +53,16 @@ The human-readable identifier of an issued invoice, combining its document type,
 _Avoid_: Invoice number, reference
 
 **Document Series**:
-The numbering sequence an invoice is issued under. Moloni calls it a document set.
-_Avoid_: Document set, series
+The numbering sequence an invoice is issued under. Moloni calls it a document set; on Vendus the register selects it.
+_Avoid_: Document set, register, series
+
+**Document Reference**:
+A code the developer chooses to identify a document in their own system. Moloni calls it your reference; Vendus calls it the external reference.
+_Avoid_: External reference, your reference
+
+**Multibanco Reference**:
+The entity, reference and amount a client uses to pay a document at an ATM or through home banking.
+_Avoid_: MB reference
 
 **Cancellation**:
 Setting an issued invoice to the cancelled state; the invoice is kept, not removed.
@@ -88,6 +99,23 @@ _Avoid_: Fiscal ID, tax ID, NIF
 Withholding of Portuguese income tax applied to invoices issued to a client.
 _Avoid_: Withholding
 
+## Suppliers and users
+
+**Supplier**:
+A person or organization the company buys from, stored in the provider.
+_Avoid_: Vendor
+
+**Price Group**:
+An account-level group that gives a set of clients its own prices. Moloni calls it a price class.
+_Avoid_: Price class, price list
+
+**User**:
+A person with access to the provider account.
+
+**Salesman**:
+The person who manages a client's account. Vendus calls it a manager, who is one of the account's users.
+_Avoid_: Manager, account manager, seller
+
 ## Items
 
 **Item**:
@@ -108,6 +136,10 @@ _Avoid_: Exemption code
 **Tax Exemption Law**:
 The specific legal article that backs a tax exemption reason.
 
+**Stock Category**:
+The accounting inventory class of an item: merchandise, raw material, finished product, by-product or work in progress.
+_Avoid_: Product category
+
 **Category**:
 A grouping of items within a provider account.
 _Avoid_: Family, group
@@ -127,7 +159,10 @@ _Avoid_: Inventory, stock level
 
 **Stock Movement**:
 A manual change to an item's stock: a positive quantity adds units, a negative quantity removes them.
-_Avoid_: Stock adjustment, transfer
+_Avoid_: Stock adjustment
+
+**Stock Transfer**:
+A movement of an item's stock from one warehouse to another.
 
 **Stock Control**:
 Whether a provider tracks stock for an item at all.
@@ -164,6 +199,18 @@ The name each provider uses for a package term, where it differs or is worth sta
 | Warehouse | warehouse | store (type store or warehouse) |
 | Stock Movement | product stock | product stock |
 | Invoice | document | document |
-| Document Series | document set | none |
+| Document Reference | your reference | external reference |
+| Document Series | document set | register |
 | Due Date | maturity date | due date |
+| Supplier | supplier | supplier |
+| Price Group | price class | price group |
+| User | user | user |
+| Salesman | salesman | manager |
+| Multibanco Reference | MB reference | Multibanco |
+| Stock Category | product category for tax authority (`at_product_category`) | stock type |
+| Stock Transfer | move to warehouse | stock transfer |
+| Quote (OT) | estimate | quote (`OT`) |
+| Order (EC) | purchase order | order (`EC`) |
+| Delivery Note (GR) | delivery note | delivery note (`GR`) |
+| Own Assets Movement Guide (GA) | own assets movement guide | movement guide (`GA`) |
 | Tax Exemption Reason | tax exemption | tax exemption |

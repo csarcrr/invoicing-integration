@@ -6,6 +6,7 @@ namespace CsarCrr\InvoicingIntegration\Provider\Vendus\Item;
 
 use CsarCrr\InvoicingIntegration\Contracts\IntegrationProvider\Item\ShouldCreateItem;
 use CsarCrr\InvoicingIntegration\Data\ItemData;
+use CsarCrr\InvoicingIntegration\Data\ItemStockData;
 use CsarCrr\InvoicingIntegration\Enums\ItemType;
 use CsarCrr\InvoicingIntegration\Enums\Property;
 use CsarCrr\InvoicingIntegration\Enums\Provider;
@@ -70,6 +71,8 @@ class Create extends Item implements ShouldCreateItem
         $this->buildTitle();
         $this->buildReference();
         $this->buildPrice();
+        $this->buildSupplyPrice();
+        $this->buildSupplierCode();
         $this->buildDescription();
         $this->buildType();
         $this->buildTax();
@@ -77,6 +80,8 @@ class Create extends Item implements ShouldCreateItem
         $this->buildBarcode();
         $this->buildCategory();
         $this->buildControlStock();
+        $this->buildStockCategory();
+        $this->buildOpeningStock();
         $this->buildEnabled();
         $this->buildUnit();
 
@@ -104,6 +109,28 @@ class Create extends Item implements ShouldCreateItem
         }
 
         $this->payload->put('prices', ['gross' => $this->data->price / 100]);
+    }
+
+    protected function buildSupplyPrice(): void
+    {
+        $supplyPrice = $this->supplyPrice();
+
+        if (is_null($supplyPrice)) {
+            return;
+        }
+
+        $this->payload->put('prices', [...$this->payload->get('prices', []), 'supply' => $supplyPrice]);
+    }
+
+    protected function buildSupplierCode(): void
+    {
+        $supplierCode = $this->itemSupplier()?->reference;
+
+        if (is_null($supplierCode)) {
+            return;
+        }
+
+        $this->payload->put('supplier_code', $supplierCode);
     }
 
     protected function buildDescription(): void
@@ -165,6 +192,40 @@ class Create extends Item implements ShouldCreateItem
     protected function buildControlStock(): void
     {
         $this->payload->put('stock', ['control' => ($this->data->controlStock ?? true) ? '1' : '0']);
+    }
+
+    protected function buildStockCategory(): void
+    {
+        if (! $this->data->stockCategory) {
+            return;
+        }
+
+        $this->payload->put('stock', [...$this->payload->get('stock', []), 'type' => $this->data->stockCategory->value]);
+    }
+
+    protected function buildOpeningStock(): void
+    {
+        if (! $this->data->stock || $this->data->stock->isEmpty()) {
+            return;
+        }
+
+        $stores = $this->data->stock->map(fn (ItemStockData $stock): array => $this->toStorePayload($stock))->values()->all();
+
+        $this->payload->put('stock', [...$this->payload->get('stock', []), 'stores' => $stores]);
+    }
+
+    /**
+     * @return array<string, int|float>
+     */
+    protected function toStorePayload(ItemStockData $stock): array
+    {
+        $store = ['id' => $stock->warehouseId, 'stock' => $stock->quantity];
+
+        if (is_null($this->data->minimumStock)) {
+            return $store;
+        }
+
+        return [...$store, 'stock_alert' => $this->data->minimumStock];
     }
 
     protected function buildEnabled(): void

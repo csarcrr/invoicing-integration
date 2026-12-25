@@ -15,7 +15,7 @@ class CompanyData extends Data implements DataNeedsValidation
     use HidesAdditionalData;
 
     public function __construct(
-        public string $name,
+        public ?string $name = null,
         public ?int $id = null,
         public ?string $vat = null,
     ) {}

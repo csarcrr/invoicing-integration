@@ -1,0 +1,12 @@
+{
+    "id": 1,
+    "type": "warehouse",
+    "title": "Main Warehouse",
+    "address": "Rua das Flores, 10",
+    "postalcode": "4000-100",
+    "city": "Porto",
+    "country": "PT",
+    "email": "warehouse@acme.test",
+    "phone": "220000000",
+    "status": "on"
+}

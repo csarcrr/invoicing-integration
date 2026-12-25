@@ -28,6 +28,8 @@ The request is sent to `GET stores`. On Vendus, a store is a record tied to the 
 | ------------------ | --------------- |
 | `id`               | `id`            |
 | `title`            | `name`          |
+| `phone`            | `phone`         |
+| `email`            | `email`         |
 
 Every other field, such as `type`, `address` or `status`, is available through `getAdditionalData()`. When Vendus reports no data, `get()` is empty.
 
@@ -39,6 +41,8 @@ The request is sent to `warehouses/getAll`. Each row is mapped as:
 | -------------- | --------------- |
 | `warehouse_id` | `id`            |
 | `title`        | `name`          |
+| `phone`        | `phone`         |
+| `contact_email` | `email`        |
 
 Every other field, such as `code`, `is_default` or `address`, is available through `getAdditionalData()`.
 

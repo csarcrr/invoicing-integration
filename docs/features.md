@@ -39,6 +39,8 @@ Features for moving item stock. Current stock is read through `Item::fetch()`; s
 |                 | Vendus | Moloni | Invoice Express |
 | --------------- | ------------ | ------ | --------------- |
 | Move Stock      | ✅           | ✅     | ❌              |
+| Transfer Stock  | ✅           | ✅     | ❌              |
+| Find Stock Movements | ✅      | ✅     | ❌              |
 
 ## Client Management
 
@@ -51,6 +53,34 @@ Features for managing clients independently of invoices.
 | Update Client | ✅           | ✅     | ❌              |
 | Delete Client | ✅           | ✅     | ❌              |
 | List Clients  | ✅           | ✅     | ❌              |
+
+## Supplier Management
+
+|                 | Vendus | Moloni | Invoice Express |
+| --------------- | ------------ | ------ | --------------- |
+| Create Supplier | ✅           | ✅     | ❌              |
+| Get Supplier    | ✅           | ✅     | ❌              |
+| Update Supplier | ✅           | ✅     | ❌              |
+| List Suppliers  | ✅           | ✅     | ❌              |
+
+## Price Group Management
+
+|                    | Vendus | Moloni | Invoice Express |
+| ------------------ | ------------ | ------ | --------------- |
+| Create Price Group | ✅           | ✅     | ❌              |
+| List Price Groups  | ✅           | ✅     | ❌              |
+
+## User Management
+
+|            | Vendus | Moloni | Invoice Express |
+| ---------- | ------------ | ------ | --------------- |
+| List Users | ✅           | ✅     | ❌              |
+
+## Salesman Management
+
+|               | Vendus | Moloni | Invoice Express |
+| ------------- | ------------ | ------ | --------------- |
+| List Salesmen | ✅           | ✅     | ❌              |
 
 ## Due Date Management
 
@@ -77,6 +107,7 @@ Features for listing the companies the provider user has access to.
 |                | Vendus | Moloni | Invoice Express |
 | -------------- | ------------ | ------ | --------------- |
 | List Companies | ✅           | ✅     | ❌              |
+| Get Company    | ✅           | ✅     | ❌              |
 
 ## Tax Management
 
@@ -98,6 +129,7 @@ Features for managing the categories stored in the provider.
 | List Categories | ✅           | ✅     | ❌              |
 | Get Category    | ✅           | ✅     | ❌              |
 | Update Category | ✅           | ✅     | ❌              |
+| Delete Category | ✅           | ✅     | ❌              |
 
 ## Unit Management
 
@@ -116,6 +148,7 @@ Features for managing the warehouses (Moloni) or stores (Vendus) stored in the p
 | ---------------- | ------------ | ------ | --------------- |
 | Create Warehouse | ✅           | ✅     | ❌              |
 | List Warehouses  | ✅           | ✅     | ❌              |
+| Update Warehouse | ✅           | ✅     | ❌              |
 
 ## Document Type Management
 
@@ -214,6 +247,15 @@ Features that apply when issuing an Invoicing.
 </table>
 
 </div>
+
+### Other document types
+
+|                                  | Vendus | Moloni | Invoice Express |
+| -------------------------------- | ------------ | ------ | --------------- |
+| Quote (OT)                       | ✅           | ✅     | ❌              |
+| Order (EC)                       | ✅           | ✅     | ❌              |
+| Delivery Note (GR)               | ✅           | ✅     | ❌              |
+| Own Assets Movement Guide (GA)   | ✅           | ✅     | ❌              |
 
 ### Common to all invoicing types
 

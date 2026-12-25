@@ -19,11 +19,13 @@ foreach ($companies as $company) {
 | Operation      | Docs                                    |
 | -------------- | --------------------------------------- |
 | Find companies | [Finding Companies](finding-companies.md) |
+| Get a company  | [Getting a Company](getting-a-company.md) |
 
 ## Provider support
 
 | Operation      | Vendus | Moloni | Invoice Express |
 | -------------- | ------------ | ------ | --------------- |
 | Find Companies | ✅           | ✅     | ❌              |
+| Get Company    | ✅           | ✅     | ❌              |
 
 A Vendus API key belongs to a single account, so on Vendus `Company::find()` returns one company.

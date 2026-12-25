@@ -1,0 +1,97 @@
+{
+    "id": 123456,
+    "type": "FR",
+    "number": "FR 01P2026/12",
+    "date": "2026-11-10",
+    "system_time": "2026-11-10 10:15:32",
+    "local_time": "2026-11-10 10:15:32",
+    "subtype": "G",
+    "tax_authority_id": "10000708560",
+    "date_supply": "2026-11-10",
+    "amount_gross": "30.00",
+    "amount_net": "24.39",
+    "hash": "g9jP",
+    "atcud": "JFD5B7DW-12",
+    "items": [
+        {
+            "id": 243055047,
+            "qty": 2,
+            "type_id": "P",
+            "title": "Batata",
+            "reference": "reference-1",
+            "text": "Fresh",
+            "amounts": [
+                {
+                    "net_unit": "24.39",
+                    "net_total": "43.90",
+                    "gross_unit": "30.00",
+                    "gross_total": "54.00"
+                }
+            ],
+            "discounts": [
+                {
+                    "amount": "0.00",
+                    "percentage": 10,
+                    "calculated_percentage": 10
+                }
+            ],
+            "tax": {
+                "id": "NOR",
+                "country": "PT",
+                "rate": 23
+            },
+            "category_id": 1
+        }
+    ],
+    "observations": "Thank you",
+    "discounts": {
+        "amount": "1.50",
+        "percentage": 2.5,
+        "total": "0.00"
+    },
+    "payments": [
+        {
+            "id": 2999,
+            "title": "Cash",
+            "amount": "30.00",
+            "change": "0.00"
+        }
+    ],
+    "client": {
+        "id": 12001,
+        "name": "John Doe",
+        "fiscal_id": "123456789",
+        "address": "Rua das Flores 125",
+        "postalcode": "4410-000",
+        "city": "Porto",
+        "country": "PT",
+        "country_name": "Portugal",
+        "email": "alberto.albertino@aa.pt",
+        "external_reference": "C001"
+    },
+    "movement_of_goods": {
+        "licence_plate": "00-AA-00",
+        "at_code": "1223234",
+        "show_prices": "yes",
+        "loadpoint": [
+            {
+                "date": "2026-11-10",
+                "time": "10:15",
+                "address": "Rua das Flores 125",
+                "postalcode": "4410-000",
+                "city": "Porto"
+            }
+        ],
+        "landpoint": [
+            {
+                "date": "2026-11-10",
+                "time": "18:00",
+                "address": "Avenida da Liberdade, 10",
+                "postalcode": "1250-096",
+                "city": "Lisboa"
+            }
+        ]
+    },
+    "external_reference": "ORDER-1",
+    "register_id": 8003
+}

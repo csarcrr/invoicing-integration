@@ -11,6 +11,8 @@ use Illuminate\Support\Collection;
 
 interface ShouldFindClient extends ShouldExecute, ShouldHavePagination, ShouldHavePayload
 {
+    public function search(string $text): static;
+
     /**
      * @return Collection<int, mixed>
      */

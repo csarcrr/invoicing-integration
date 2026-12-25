@@ -161,12 +161,39 @@ $receiptData = InvoiceData::make([
 $result = Invoice::create($receiptData)->execute()->get();
 ```
 
+## Settling Several Invoices
+
+One receipt can settle several invoices with `settledDocuments`.
+
+```php
+use CsarCrr\InvoicingIntegration\Data\SettledDocumentData;
+
+$receiptData = InvoiceData::make([
+    'type' => InvoiceType::Receipt,
+    'settledDocuments' => collect([
+        SettledDocumentData::make(['documentId' => 'FT 01P2025/1']),
+        SettledDocumentData::make(['documentId' => 'FT 01P2025/2']),
+    ]),
+    'payments' => [
+        PaymentData::make(['method' => PaymentMethod::MONEY, 'amount' => 150000]),
+    ],
+]);
+```
+
+`documentId` takes what `relatedDocument` takes: the invoice number on Vendus, the `document_id` on Moloni. When both `relatedDocument` and `settledDocuments` are set, all are sent.
+
+On Moloni, set the amount settled on each invoice, in euros, with the additional `value` key. It is sent only when set.
+
+```php
+SettledDocumentData::make(['documentId' => '98765'])->additional(['value' => 750.00]);
+```
+
 ## Requirements
 
 | Requirement      | Notes                                         |
 | ---------------- | --------------------------------------------- |
 | Document Type    | Must be `InvoiceType::Receipt`                |
-| Related Document | Required - the original invoice: its `sequence` on Vendus, its `id` on Moloni |
+| Related Document | Required, or `settledDocuments` - the original invoice: its `sequence` on Vendus, its `id` on Moloni |
 | Payment          | Required - at least one payment               |
 | Items            | **Not required** for receipts                 |
 | Client           | **Not required** for receipts                 |

@@ -7,6 +7,7 @@ namespace CsarCrr\InvoicingIntegration\Provider\Moloni\Tax;
 use CsarCrr\InvoicingIntegration\Contracts\IntegrationProvider\Tax\ShouldFindTax;
 use CsarCrr\InvoicingIntegration\Data\TaxData;
 use CsarCrr\InvoicingIntegration\Enums\Tax\ItemTax;
+use CsarCrr\InvoicingIntegration\Traits\HasHiddenResults;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Http;
 
@@ -14,6 +15,8 @@ use function collect;
 
 class Find implements ShouldFindTax
 {
+    use HasHiddenResults;
+
     /** @var Collection<int, TaxData> */
     protected Collection $list;
 
@@ -24,7 +27,7 @@ class Find implements ShouldFindTax
 
     public function execute(): static
     {
-        $request = Http::provider()->post('taxes/getAll');
+        $request = Http::provider()->post('taxes/getAll', $this->getPayload()->toArray());
 
         Http::handleUnwantedFailures($request);
 
@@ -49,5 +52,17 @@ class Find implements ShouldFindTax
     public function get(): Collection
     {
         return $this->list;
+    }
+
+    /**
+     * @return Collection<string, mixed>
+     */
+    public function getPayload(): Collection
+    {
+        if (! $this->includesHidden) {
+            return collect();
+        }
+
+        return collect(['with_invisible' => 1]);
     }
 }

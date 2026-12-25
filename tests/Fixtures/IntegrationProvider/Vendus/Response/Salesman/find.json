@@ -1,0 +1,20 @@
+[
+    {
+        "id": 10,
+        "email": "owner@acme.test",
+        "name": "Ana Silva",
+        "timeout": 5,
+        "has_pin": "yes",
+        "profile": "admin",
+        "language": "pt"
+    },
+    {
+        "id": 11,
+        "email": "seller@acme.test",
+        "name": "Rui Costa",
+        "timeout": 5,
+        "has_pin": "no",
+        "profile": "seller",
+        "language": "pt"
+    }
+]

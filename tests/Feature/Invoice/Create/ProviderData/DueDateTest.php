@@ -145,3 +145,32 @@ it('only sends an expiration date on document types that accept it', function (P
         Provider::MOLONI => expect($payload)->not->toHaveKey('expiration_date'),
     };
 })->with('providers');
+
+it('counts the due date from the document date', function (Provider $provider) {
+    fakeProviderDueDates($provider);
+
+    $payload = Invoice::create(InvoiceData::make([
+        'type' => InvoiceType::Invoice,
+        'items' => [ItemData::from(['reference' => 'reference-1'])],
+        'date' => Carbon::create(2026, 10, 22),
+        'dueDate' => DueDateTerm::Days30,
+    ]))->getPayload();
+
+    expect($payload->get(match ($provider) {
+        Provider::VENDUS => 'date_due',
+        Provider::MOLONI => 'expiration_date',
+    }))->toBe('2026-11-21');
+})->with('providers');
+
+it('sends a document date without a due date', function (Provider $provider) {
+    $payload = Invoice::create(InvoiceData::make([
+        'type' => InvoiceType::Invoice,
+        'items' => [ItemData::from(['reference' => 'reference-1'])],
+        'date' => Carbon::create(2026, 10, 22),
+    ]))->getPayload();
+
+    match ($provider) {
+        Provider::VENDUS => expect($payload->has('date_due'))->toBeFalse(),
+        Provider::MOLONI => expect($payload->get('expiration_date'))->toBe('2026-10-22'),
+    };
+})->with('providers');

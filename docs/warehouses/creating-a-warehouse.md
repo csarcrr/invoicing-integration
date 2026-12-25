@@ -14,6 +14,8 @@ $warehouse = Warehouse::create(WarehouseData::make([
     'city' => 'Setúbal',
     'postalCode' => '1100-234',
     'country' => 'PT',
+    'phone' => '265000000',
+    'email' => 'armazem@empresa.pt',
 ]))->execute()->get();
 
 echo $warehouse->id; // provider-assigned ID
@@ -33,6 +35,8 @@ The request is sent to `warehouses/insert`. The fields are mapped as follows:
 | `city`          | `city`       |
 | `postalCode`    | `zip_code`   |
 | `country`       | `country_id` |
+| `phone`         | `phone`      |
+| `email`         | `contact_email` |
 
 - Moloni requires a `code`. Set it with `->additional(['code' => 'ARM1'])` on `WarehouseData`. The package sends it only when it is set, and Moloni rejects a warehouse without it.
 - `country` is an ISO 3166-1 alpha-2 code. The package looks up the Moloni `country_id` with `countries/getAll` before the warehouse is sent, so one extra request is made when `country` is set.
@@ -54,6 +58,8 @@ The request is sent to `stores` with `POST`. The fields are mapped as follows:
 | `city`          | `local`            |
 | `postalCode`    | `postalcode`       |
 | `country`       | not sent           |
+| `phone`         | `phone`            |
+| `email`         | `email`            |
 | none            | `type`, always `warehouse` |
 
 - `country` is not sent, because the Vendus store request has no country field.

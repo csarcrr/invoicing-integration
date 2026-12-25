@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 use CsarCrr\InvoicingIntegration\Data\InvoiceData;
 use CsarCrr\InvoicingIntegration\Enums\InvoiceType;
+use CsarCrr\InvoicingIntegration\Enums\PaymentMethod;
 use CsarCrr\InvoicingIntegration\Enums\Provider;
+use CsarCrr\InvoicingIntegration\Enums\Tax\ItemTax;
 use CsarCrr\InvoicingIntegration\Exceptions\Providers\RequestFailedException;
 use CsarCrr\InvoicingIntegration\Facades\Invoice;
 use Illuminate\Support\Facades\Http;
@@ -63,12 +65,91 @@ test('supported properties are not filled in additional data', function (Provide
     };
 })->with('providers');
 
-test('unsupported properties are kept in additional data', function (Provider $provider) {
-    Http::fake(mockResponse(fixtures()->response()->invoice()->files('fetch')));
+test('maps the document fields', function (Provider $provider) {
+    fakeProviderPaymentMethods($provider);
+    Http::fake(mockResponse(fixtures()->response()->invoice()->files('fetch_full')));
 
     $invoice = Invoice::fetch(InvoiceData::from(['id' => 123456]))->execute()->get();
 
-    expect($invoice->getAdditionalData())->toHaveKey('date');
+    expect($invoice->date?->toDateString())->toBe('2026-11-10')
+        ->and($invoice->notes)->toBe('Thank you')
+        ->and($invoice->reference)->toBe('ORDER-1')
+        ->and($invoice->documentSeriesId)->toBe(8003)
+        ->and($invoice->percentageDiscount)->toBe(2.5)
+        ->and($invoice->amountDiscount)->toBe(150);
+})->with('providers');
+
+test('maps the document lines', function (Provider $provider) {
+    fakeProviderPaymentMethods($provider);
+    Http::fake(mockResponse(fixtures()->response()->invoice()->files('fetch_full')));
+
+    $invoice = Invoice::fetch(InvoiceData::from(['id' => 123456]))->execute()->get();
+    $item = $invoice->items->first();
+
+    expect($invoice->items)->toHaveCount(1)
+        ->and($item->id)->toBe(243055047)
+        ->and($item->name)->toBe('Batata')
+        ->and($item->reference)->toBe('reference-1')
+        ->and($item->note)->toBe('Fresh')
+        ->and($item->quantity)->toBe(2)
+        ->and($item->price)->toBe(3000)
+        ->and($item->tax)->toBe(ItemTax::NORMAL)
+        ->and($item->percentageDiscount)->toBe(10)
+        ->and($item->getAdditionalData())->toHaveKey(match ($provider) {
+            Provider::VENDUS => 'amounts',
+            Provider::MOLONI => 'document_product_id',
+        });
+})->with('providers');
+
+test('maps the document payments', function (Provider $provider) {
+    fakeProviderPaymentMethods($provider);
+    Http::fake(mockResponse(fixtures()->response()->invoice()->files('fetch_full')));
+
+    $invoice = Invoice::fetch(InvoiceData::from(['id' => 123456]))->execute()->get();
+    $payment = $invoice->payments->first();
+
+    expect($invoice->payments)->toHaveCount(1)
+        ->and($payment->method)->toBe(PaymentMethod::MONEY)
+        ->and($payment->amount)->toBe(3000)
+        ->and($payment->getAdditionalData())->toHaveKey(match ($provider) {
+            Provider::VENDUS => 'title',
+            Provider::MOLONI => 'payment_method_name',
+        });
+})->with('providers');
+
+test('maps the document client', function (Provider $provider) {
+    fakeProviderPaymentMethods($provider);
+    Http::fake(mockResponse(fixtures()->response()->invoice()->files('fetch_full')));
+
+    $client = Invoice::fetch(InvoiceData::from(['id' => 123456]))->execute()->get()->client;
+
+    expect($client->id)->toBe('12001')
+        ->and($client->name)->toBe('John Doe')
+        ->and($client->vat)->toBe('123456789')
+        ->and($client->address)->toBe('Rua das Flores 125')
+        ->and($client->city)->toBe('Porto')
+        ->and($client->postalCode)->toBe('4410-000')
+        ->and($client->reference)->toBe('C001')
+        ->and($client->getAdditionalData())->toHaveKey(match ($provider) {
+            Provider::VENDUS => 'country_name',
+            Provider::MOLONI => 'entity_country',
+        });
+})->with('providers');
+
+test('maps the document transport', function (Provider $provider) {
+    fakeProviderPaymentMethods($provider);
+    Http::fake(mockResponse(fixtures()->response()->invoice()->files('fetch_full')));
+
+    $transport = Invoice::fetch(InvoiceData::from(['id' => 123456]))->execute()->get()->transport;
+
+    expect($transport->vehicleLicensePlate)->toBe('00-AA-00')
+        ->and($transport->origin->address)->toBe('Rua das Flores 125')
+        ->and($transport->origin->city)->toBe('Porto')
+        ->and($transport->origin->postalCode)->toBe('4410-000')
+        ->and($transport->origin->dateTime?->toDateTimeString())->toBe('2026-11-10 10:15:00')
+        ->and($transport->destination->address)->toBe('Avenida da Liberdade, 10')
+        ->and($transport->destination->city)->toBe('Lisboa')
+        ->and($transport->destination->postalCode)->toBe('1250-096');
 })->with('providers');
 
 test('an unknown document type is null', function (Provider $provider) {
@@ -92,3 +173,20 @@ it('fails when the provider has no invoice with the id', function (Provider $pro
 
     Invoice::fetch(InvoiceData::from(['id' => 123456]))->execute();
 })->with('providers')->throws(RequestFailedException::class);
+
+test('maps the document multibanco reference', function (Provider $provider) {
+    if ($provider === Provider::MOLONI) {
+        $this->markTestSkipped('Moloni only returns the reference when the document is created.');
+    }
+
+    Http::fake(mockResponse([
+        ...fixtures()->response()->invoice()->files('fetch'),
+        'multibanco' => ['entity' => '10022', 'reference' => '222333444', 'amount' => '30.00'],
+    ]));
+
+    $invoice = Invoice::fetch(InvoiceData::from(['id' => 123456]))->execute()->get();
+
+    expect($invoice->multibancoReference->entity)->toBe('10022')
+        ->and($invoice->multibancoReference->reference)->toBe('222333444')
+        ->and($invoice->multibancoReference->amount)->toBe(3000);
+})->with('providers');

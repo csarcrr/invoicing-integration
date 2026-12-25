@@ -51,3 +51,12 @@ it('does not send empty filters', function (Provider $provider) {
 
     expect($payload->keys()->intersect(['vat', 'fiscal_id', 'name', 'email', 'external_reference', 'status']))->toBeEmpty();
 })->with('providers');
+
+it('sends the free text search', function (Provider $provider) {
+    $payload = Client::find()->search('Alberto')->getPayload();
+
+    expect($payload->get(match ($provider) {
+        Provider::VENDUS => 'q',
+        Provider::MOLONI => 'search',
+    }))->toBe('Alberto');
+})->with('providers');

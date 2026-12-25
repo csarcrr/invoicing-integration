@@ -7,8 +7,8 @@ namespace CsarCrr\InvoicingIntegration\Actions;
 use CsarCrr\InvoicingIntegration\Configuration\ProviderConfigurationService;
 use CsarCrr\InvoicingIntegration\Contracts\IntegrationProvider\TaxExemption\ShouldFindTaxExemption;
 use CsarCrr\InvoicingIntegration\Enums\Provider;
-use CsarCrr\InvoicingIntegration\Provider\Vendus\TaxExemption\Find as VendusFind;
 use CsarCrr\InvoicingIntegration\Provider\Moloni\TaxExemption\Find as MoloniFind;
+use CsarCrr\InvoicingIntegration\Provider\Vendus\TaxExemption\Find as VendusFind;
 
 final class TaxExemptionAction
 {

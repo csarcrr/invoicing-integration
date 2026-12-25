@@ -49,7 +49,7 @@ test('unsupported properties are kept in additional data', function (Provider $p
 
     match ($provider) {
         Provider::VENDUS => expect($data->getAdditionalData())->toHaveKey('balance'),
-        Provider::MOLONI => expect($data->getAdditionalData())->toHaveKey('website'),
+        Provider::MOLONI => expect($data->getAdditionalData())->toHaveKey('contact_name'),
     };
 })->with('providers', ['response']);
 
@@ -107,3 +107,33 @@ it('fails when the provider has no client with the id', function (Provider $prov
 
     Client::fetch(ClientData::from(['id' => '999999']))->execute();
 })->with('providers')->throws(RequestFailedException::class);
+
+test('maps the website and the price group', function (Provider $provider) {
+    $response = fixtures()->response()->client()->files('response');
+
+    Http::fake(mockResponse(match ($provider) {
+        Provider::VENDUS => $response,
+        Provider::MOLONI => [...$response, 'price_class' => ['price_class_id' => 1234]],
+    }));
+
+    $data = Client::fetch(ClientData::from(['id' => '99999']))->execute()->get();
+
+    expect($data->website)->toBe('https://www.dominio.pt')
+        ->and($data->priceGroupId)->toBe(1234)
+        ->and($data->getAdditionalData())->not->toHaveKey('website');
+})->with('providers');
+
+test('maps the salesman', function (Provider $provider) {
+    $response = fixtures()->response()->client()->files('response');
+
+    Http::fake(mockResponse(match ($provider) {
+        Provider::VENDUS => [...$response, 'manager_id' => '4'],
+        Provider::MOLONI => [...$response, 'salesman_id' => 4],
+    }));
+
+    $data = Client::fetch(ClientData::from(['id' => '99999']))->execute()->get();
+
+    expect($data->salesmanId)->toBe(4)
+        ->and($data->getAdditionalData())->not->toHaveKey('manager_id')
+        ->not->toHaveKey('salesman_id');
+})->with('providers');

@@ -1,0 +1,22 @@
+[
+    {
+        "product_stock_id": 1,
+        "product_id": 100,
+        "warehouse_id": 1,
+        "movement_date": "2026-11-10 10:15:32",
+        "document_id": 0,
+        "qty": 4,
+        "accumulated": 10,
+        "notes": "Restock"
+    },
+    {
+        "product_stock_id": 2,
+        "product_id": 100,
+        "warehouse_id": 1,
+        "movement_date": "2026-11-10 11:00:00",
+        "document_id": 0,
+        "qty": 0,
+        "accumulated": 10,
+        "notes": "Inventory count"
+    }
+]

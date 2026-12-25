@@ -194,12 +194,14 @@ class Create extends Client implements ShouldCreateClient
         $this->data->discount instanceof Optional || $this->payload->put('discount', $this->data->discount);
         $this->data->creditLimit instanceof Optional || $this->payload->put('credit_limit', $this->data->creditLimit);
         $this->data->deliveryMethodId instanceof Optional || $this->payload->put('delivery_method_id', $this->data->deliveryMethodId);
+        $this->data->priceGroupId instanceof Optional || $this->payload->put('price_class_id', $this->data->priceGroupId);
     }
 
     protected function buildContacts(): void
     {
         Properties::isValid($this->data->email) && $this->payload->put('email', $this->data->email);
         Properties::isValid($this->data->phone) && $this->payload->put('phone', $this->data->phone);
+        Properties::isValid($this->data->website) && $this->payload->put('website', $this->data->website);
     }
 
     protected function buildNotes(): void

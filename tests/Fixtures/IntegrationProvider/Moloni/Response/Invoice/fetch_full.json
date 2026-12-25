@@ -1,0 +1,70 @@
+{
+    "valid": 1,
+    "document_id": 123456,
+    "number": 12,
+    "date": "2026-11-10",
+    "status": 1,
+    "document_type": {
+        "document_type_id": 2,
+        "saft_code": "FR"
+    },
+    "document_set": {
+        "document_set_id": 8003,
+        "name": "A"
+    },
+    "taxes_value": 5.61,
+    "net_value": 30.0,
+    "rsa_hash": "g9jP",
+    "atcud": "JFD5B7DW-12",
+    "products": [
+        {
+            "document_product_id": 3383967992,
+            "product_id": 243055047,
+            "reference": "reference-1",
+            "name": "Batata",
+            "price": 24.39,
+            "qty": 2,
+            "summary": "Fresh",
+            "discount": 10,
+            "taxes": [
+                {
+                    "tax_id": 1,
+                    "vat_type": "NOR",
+                    "value": 23
+                }
+            ]
+        }
+    ],
+    "customer_id": 12001,
+    "entity_number": "C001",
+    "entity_name": "John Doe",
+    "entity_vat": "123456789",
+    "entity_address": "Rua das Flores 125",
+    "entity_city": "Porto",
+    "entity_zip_code": "4410-000",
+    "entity_country": "Portugal",
+    "notes": "Thank you",
+    "payments": [
+        {
+            "payment_method_id": 7001,
+            "payment_method_name": "Numerário",
+            "date": "2026-11-10",
+            "value": 30,
+            "notes": ""
+        }
+    ],
+    "delivery_datetime": "2026-11-10 10:15:00",
+    "delivery_departure_address": "Rua das Flores 125",
+    "delivery_departure_city": "Porto",
+    "delivery_departure_zip_code": "4410-000",
+    "delivery_departure_country": 1,
+    "delivery_destination_address": "Avenida da Liberdade, 10",
+    "delivery_destination_city": "Lisboa",
+    "delivery_destination_zip_code": "1250-096",
+    "delivery_destination_country": 1,
+    "vehicle_number_plate": "00-AA-00",
+    "financial_discount": 2.5,
+    "special_discount": 1.5,
+    "your_reference": "ORDER-1",
+    "document_set_id": 8003
+}

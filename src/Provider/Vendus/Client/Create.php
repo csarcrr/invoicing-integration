@@ -63,6 +63,9 @@ class Create extends Client implements ShouldCreateClient
         $this->buildEmailNotification();
         $this->buildContacts();
         $this->buildDefaultPayDue();
+        $this->buildWebsite();
+        $this->buildPriceGroup();
+        $this->buildSalesman();
 
         return $this->payload;
     }
@@ -125,5 +128,20 @@ class Create extends Client implements ShouldCreateClient
         }
 
         $this->payload->put('default_pay_due', $this->data->defaultPayDue === DueDateTerm::Days0 ? 'now' : (string) $this->data->defaultPayDue->value);
+    }
+
+    protected function buildWebsite(): void
+    {
+        Properties::isValid($this->data->website) && $this->payload->put('website', $this->data->website);
+    }
+
+    protected function buildPriceGroup(): void
+    {
+        Properties::isValid($this->data->priceGroupId) && $this->payload->put('price_group_id', $this->data->priceGroupId);
+    }
+
+    protected function buildSalesman(): void
+    {
+        $this->data->salesmanId instanceof Optional || $this->payload->put('manager_id', $this->data->salesmanId);
     }
 }

@@ -9,6 +9,4 @@ use CsarCrr\InvoicingIntegration\Data\PaymentMethodData;
 /**
  * @extends Base<PaymentMethodData>
  */
-class PaymentMethod extends Base
-{
-}
+class PaymentMethod extends Base {}

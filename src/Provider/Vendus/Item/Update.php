@@ -6,6 +6,7 @@ namespace CsarCrr\InvoicingIntegration\Provider\Vendus\Item;
 
 use CsarCrr\InvoicingIntegration\Contracts\IntegrationProvider\Item\ShouldUpdateItem;
 use CsarCrr\InvoicingIntegration\Data\ItemData;
+use CsarCrr\InvoicingIntegration\Data\ItemStockData;
 use CsarCrr\InvoicingIntegration\Enums\Property;
 use CsarCrr\InvoicingIntegration\Enums\Provider;
 use CsarCrr\InvoicingIntegration\Exceptions\Providers\Vendus\CouldNotGetUnitIdException;
@@ -60,22 +61,65 @@ class Update extends Item implements ShouldUpdateItem
             'description' => $this->data->description,
             'reference' => $this->data->reference,
             'barcode' => $this->data->barcode,
-            'prices' => is_null($this->data->price) ? null : ['gross' => $this->data->price / 100],
+            'prices' => $this->pricesPayload(),
+            'supplier_code' => $this->itemSupplier()?->reference,
             'type_id' => $this->data->type?->vendus(),
             'tax' => $this->taxPayload(),
             'category_id' => $this->data->category?->id,
             'unit_id' => $this->unitId(),
-            'stock' => match ($this->data->controlStock) {
-                null => null,
-                true => ['control' => '1'],
-                false => ['control' => '0'],
-            },
+            'stock' => $this->stockPayload(),
             'status' => match ($this->data->enabled) {
                 null => null,
                 true => 'on',
                 false => 'off',
             },
         ])->reject(fn (mixed $value): bool => is_null($value));
+    }
+
+    /**
+     * @return array<string, int|float>|null
+     */
+    protected function pricesPayload(): ?array
+    {
+        $prices = collect([
+            'gross' => is_null($this->data->price) ? null : $this->data->price / 100,
+            'supply' => $this->supplyPrice(),
+        ])->reject(fn (mixed $value): bool => is_null($value))->all();
+
+        return empty($prices) ? null : $prices;
+    }
+
+    /**
+     * @return array<string, mixed>|null
+     */
+    protected function stockPayload(): ?array
+    {
+        $stock = collect([
+            'control' => match ($this->data->controlStock) {
+                null => null,
+                true => '1',
+                false => '0',
+            },
+            'type' => $this->data->stockCategory?->value,
+            'stores' => $this->stockAlertPayload(),
+        ])->reject(fn (mixed $value): bool => is_null($value))->all();
+
+        return empty($stock) ? null : $stock;
+    }
+
+    /**
+     * @return array<int, array<string, int|float>>|null
+     */
+    protected function stockAlertPayload(): ?array
+    {
+        if (is_null($this->data->minimumStock) || ! $this->data->stock || $this->data->stock->isEmpty()) {
+            return null;
+        }
+
+        return $this->data->stock->map(fn (ItemStockData $stock): array => [
+            'id' => $stock->warehouseId,
+            'stock_alert' => $this->data->minimumStock,
+        ])->values()->all();
     }
 
     /**

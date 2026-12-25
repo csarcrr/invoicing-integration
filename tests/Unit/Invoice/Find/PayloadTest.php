@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Carbon\Carbon;
 use CsarCrr\InvoicingIntegration\Data\InvoiceData;
 use CsarCrr\InvoicingIntegration\Enums\InvoiceType;
 use CsarCrr\InvoicingIntegration\Enums\Provider;
@@ -28,6 +29,10 @@ it('sends the document type of the filter', function (Provider $provider, Invoic
             InvoiceType::Receipt => 'receipts/getAll',
             InvoiceType::Transport => 'billsOfLading/getAll',
             InvoiceType::CreditNote => 'creditNotes/getAll',
+            InvoiceType::Quote => 'estimates/getAll',
+            InvoiceType::Order => 'purchaseOrder/getAll',
+            InvoiceType::DeliveryNote => 'deliveryNotes/getAll',
+            InvoiceType::OwnAssetsMovementGuide => 'ownAssetsMovementGuides/getAll',
         }),
     };
 })->with('providers', InvoiceType::cases());
@@ -57,4 +62,35 @@ it('sends the requested page', function (Provider $provider) {
         Provider::VENDUS => expect($find->getPayload()->get('page'))->toBe(2),
         Provider::MOLONI => expect($find->getPayload()->get('offset'))->toBe(20),
     };
+})->with('providers');
+
+it('sends the date of the filter', function (Provider $provider) {
+    $payload = Invoice::find(InvoiceData::make(['date' => Carbon::create(2026, 10, 22)]))->getPayload();
+
+    match ($provider) {
+        Provider::VENDUS => expect($payload->get('since'))->toBe('2026-10-22')
+            ->and($payload->get('until'))->toBe('2026-10-22'),
+        Provider::MOLONI => expect($payload->get('date'))->toBe('2026-10-22'),
+    };
+})->with('providers');
+
+it('does not send a date filter when no date is set', function () {
+    $payload = Invoice::find()->getPayload();
+
+    expect($payload->keys()->intersect(['since', 'until', 'date']))->toBeEmpty();
+})->with('providers');
+
+it('sends the reference and the document series of the filter', function (Provider $provider) {
+    $payload = Invoice::find(InvoiceData::make(['reference' => 'ORDER-1', 'documentSeriesId' => 8003]))->getPayload();
+
+    expect($payload->toArray())->toMatchArray(match ($provider) {
+        Provider::VENDUS => ['external_reference' => 'ORDER-1', 'register_id' => 8003],
+        Provider::MOLONI => ['your_reference' => 'ORDER-1', 'document_set_id' => 8003],
+    });
+})->with('providers');
+
+it('does not send a reference or a document series filter when none is set', function () {
+    $payload = Invoice::find()->getPayload();
+
+    expect($payload->keys()->intersect(['external_reference', 'your_reference', 'register_id', 'document_set_id']))->toBeEmpty();
 })->with('providers');
