@@ -111,7 +111,10 @@ class Fetch extends Invoice implements ShouldFetchInvoice
             return;
         }
 
-        $this->data->items = collect($document['products'])
+        /** @var array<int, array<string, mixed>> $lines */
+        $lines = $document['products'];
+
+        $this->data->items = collect($lines)
             ->map(fn (array $line): ItemData => $this->toLineItem($line))
             ->values();
     }
@@ -202,7 +205,10 @@ class Fetch extends Invoice implements ShouldFetchInvoice
 
         $paymentMethods = (new FindPaymentMethod)->execute()->get();
 
-        $this->data->payments = collect($document['payments'])
+        /** @var array<int, array<string, mixed>> $payments */
+        $payments = $document['payments'];
+
+        $this->data->payments = collect($payments)
             ->map(fn (array $payment): PaymentData => $this->toPayment($payment, $paymentMethods))
             ->values();
     }
@@ -313,7 +319,7 @@ class Fetch extends Invoice implements ShouldFetchInvoice
 
     /**
      * @param  array<string, mixed>  $document
-     * @return Collection<int, string>
+     * @return Collection<int, uppercase-string>
      */
     protected function countryCodes(array $document): Collection
     {
@@ -335,7 +341,7 @@ class Fetch extends Invoice implements ShouldFetchInvoice
 
     /**
      * @param  array<string, mixed>  $document
-     * @param  Collection<int, string>  $countries
+     * @param  Collection<int, uppercase-string>  $countries
      */
     protected function toAddress(array $document, string $prefix, Collection $countries, ?string $dateTime = null): AddressData
     {
