@@ -24,4 +24,4 @@ foreach ($results->get() as $movement) {
 
 ## Moloni
 
-`productStocks/getAll`, with `warehouseId` as `warehouse_id`, `qty` (20 per page) and `offset`. `product_stock_id` maps to `id`, `product_id` to `itemId`, `qty` to `quantity`, `movement_date` to `date`, `warehouse_id` to `warehouseId` and `notes` to `notes`. `getTotalPages()` is `null`.
+`productStocks/getAll`, with `warehouseId` as `warehouse_id`, `qty` (20 per page) and `offset`. `product_stock_id` maps to `id`, `product_id` to `itemId` (or `product.product_id` when the row has no `product_id`, and `null` without both), `qty` to `quantity`, `movement_date` to `date`, `warehouse_id` to `warehouseId` and `notes` to `notes`. `getTotalPages()` is `null`.

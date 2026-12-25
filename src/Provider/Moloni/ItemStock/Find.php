@@ -80,11 +80,21 @@ class Find implements ShouldFindItemStock
 
         return StockMovementData::make([
             'id' => (int) $movement['product_stock_id'],
-            'itemId' => (int) $movement['product_id'],
+            'itemId' => $this->toItemId($movement),
             'quantity' => $isEmpty ? null : $quantity,
             'date' => isset($movement['movement_date']) ? Carbon::parse($movement['movement_date']) : null,
             'warehouseId' => (int) $movement['warehouse_id'],
             'notes' => $this->nullWhenEmpty($movement['notes'] ?? null),
         ])->additional(collect($movement)->except($mappedKeys->all())->toArray());
+    }
+
+    /**
+     * @param  array<string, mixed>  $movement
+     */
+    protected function toItemId(array $movement): ?int
+    {
+        $productId = $movement['product_id'] ?? $movement['product']['product_id'] ?? null;
+
+        return is_null($productId) ? null : (int) $productId;
     }
 }
