@@ -16,7 +16,7 @@ use Illuminate\Support\Facades\Facade;
  * @method static ShouldTransferItemStock transfer(StockMovementData $movement)
  * @method static ShouldFindItemStock find(?StockMovementData $movement = null)
  *
- * @see \CsarCrr\InvoicingIntegration\Actions\ItemStockAction
+ * @see ItemStockAction
  */
 class ItemStock extends Facade
 {

@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\Facade;
  * @method static ShouldCreatePriceGroup create(PriceGroupData $priceGroup)
  * @method static ShouldFindPriceGroup find()
  *
- * @see \CsarCrr\InvoicingIntegration\Actions\PriceGroupAction
+ * @see PriceGroupAction
  */
 class PriceGroup extends Facade
 {

@@ -16,7 +16,7 @@ use Illuminate\Support\Facades\Facade;
  * @method static ShouldFindWarehouse find()
  * @method static ShouldUpdateWarehouse update(WarehouseData $warehouse)
  *
- * @see \CsarCrr\InvoicingIntegration\Actions\WarehouseAction
+ * @see WarehouseAction
  */
 class Warehouse extends Facade
 {

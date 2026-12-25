@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\Facade;
  * @method static ShouldCreateUnit create(UnitData $unit)
  * @method static ShouldFindUnit find()
  *
- * @see \CsarCrr\InvoicingIntegration\Actions\UnitAction
+ * @see UnitAction
  */
 class Unit extends Facade
 {

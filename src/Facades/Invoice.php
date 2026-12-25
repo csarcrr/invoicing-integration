@@ -20,7 +20,7 @@ use Illuminate\Support\Facades\Facade;
  * @method static ShouldCancelInvoice cancel(InvoiceData $invoice)
  * @method static ShouldFindInvoice find(?InvoiceData $invoice = null)
  *
- * @see \CsarCrr\InvoicingIntegration\Actions\InvoiceAction
+ * @see InvoiceAction
  */
 class Invoice extends Facade
 {

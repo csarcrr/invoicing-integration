@@ -20,7 +20,7 @@ use Illuminate\Support\Facades\Facade;
  * @method static ShouldUpdateCategory update(CategoryData $category)
  * @method static ShouldDeleteCategory delete(CategoryData $category)
  *
- * @see \CsarCrr\InvoicingIntegration\Actions\CategoryAction
+ * @see CategoryAction
  */
 class Category extends Facade
 {

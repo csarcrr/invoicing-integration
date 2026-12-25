@@ -18,7 +18,7 @@ use Illuminate\Support\Facades\Facade;
  * @method static ShouldUpdateSupplier update(SupplierData $supplier)
  * @method static ShouldFindSupplier find(?SupplierData $supplier = null)
  *
- * @see \CsarCrr\InvoicingIntegration\Actions\SupplierAction
+ * @see SupplierAction
  */
 class Supplier extends Facade
 {

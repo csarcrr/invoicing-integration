@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\Facade;
  * @method static ShouldFindCompany find()
  * @method static ShouldFetchCompany fetch(CompanyData $company)
  *
- * @see \CsarCrr\InvoicingIntegration\Actions\CompanyAction
+ * @see CompanyAction
  */
 class Company extends Facade
 {

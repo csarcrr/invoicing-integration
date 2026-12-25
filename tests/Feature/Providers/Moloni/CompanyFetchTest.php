@@ -3,12 +3,13 @@
 declare(strict_types=1);
 
 use CsarCrr\InvoicingIntegration\Data\CompanyData;
+use CsarCrr\InvoicingIntegration\Enums\Provider;
 use CsarCrr\InvoicingIntegration\Facades\Company;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 
-beforeEach(fn () => mockConfiguration(\CsarCrr\InvoicingIntegration\Enums\Provider::MOLONI));
+beforeEach(fn () => mockConfiguration(Provider::MOLONI));
 
 test('sends the requested company id only when fetching a company', function () {
     Http::fake([

@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\Facade;
 /**
  * @method static ShouldFindSalesman find()
  *
- * @see \CsarCrr\InvoicingIntegration\Actions\SalesmanAction
+ * @see SalesmanAction
  */
 class Salesman extends Facade
 {

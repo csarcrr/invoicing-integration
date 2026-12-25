@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\Facade;
 /**
  * @method static ShouldFindUser find()
  *
- * @see \CsarCrr\InvoicingIntegration\Actions\UserAction
+ * @see UserAction
  */
 class User extends Facade
 {
