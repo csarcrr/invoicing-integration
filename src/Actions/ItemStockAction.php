@@ -10,12 +10,12 @@ use CsarCrr\InvoicingIntegration\Contracts\IntegrationProvider\ItemStock\ShouldM
 use CsarCrr\InvoicingIntegration\Contracts\IntegrationProvider\ItemStock\ShouldTransferItemStock;
 use CsarCrr\InvoicingIntegration\Data\StockMovementData;
 use CsarCrr\InvoicingIntegration\Enums\Provider;
-use CsarCrr\InvoicingIntegration\Provider\Vendus\ItemStock\Find as VendusFind;
-use CsarCrr\InvoicingIntegration\Provider\Vendus\ItemStock\Move as VendusMove;
-use CsarCrr\InvoicingIntegration\Provider\Vendus\ItemStock\Transfer as VendusTransfer;
 use CsarCrr\InvoicingIntegration\Provider\Moloni\ItemStock\Find as MoloniFind;
 use CsarCrr\InvoicingIntegration\Provider\Moloni\ItemStock\Move;
 use CsarCrr\InvoicingIntegration\Provider\Moloni\ItemStock\Transfer as MoloniTransfer;
+use CsarCrr\InvoicingIntegration\Provider\Vendus\ItemStock\Find as VendusFind;
+use CsarCrr\InvoicingIntegration\Provider\Vendus\ItemStock\Move as VendusMove;
+use CsarCrr\InvoicingIntegration\Provider\Vendus\ItemStock\Transfer as VendusTransfer;
 
 final class ItemStockAction
 {

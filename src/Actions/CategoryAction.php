@@ -12,16 +12,16 @@ use CsarCrr\InvoicingIntegration\Contracts\IntegrationProvider\Category\ShouldFi
 use CsarCrr\InvoicingIntegration\Contracts\IntegrationProvider\Category\ShouldUpdateCategory;
 use CsarCrr\InvoicingIntegration\Data\CategoryData;
 use CsarCrr\InvoicingIntegration\Enums\Provider;
-use CsarCrr\InvoicingIntegration\Provider\Vendus\Category\Create as VendusCreate;
-use CsarCrr\InvoicingIntegration\Provider\Vendus\Category\Delete as VendusDelete;
-use CsarCrr\InvoicingIntegration\Provider\Vendus\Category\Fetch as VendusFetch;
-use CsarCrr\InvoicingIntegration\Provider\Vendus\Category\Find as VendusFind;
-use CsarCrr\InvoicingIntegration\Provider\Vendus\Category\Update as VendusUpdate;
 use CsarCrr\InvoicingIntegration\Provider\Moloni\Category\Create as MoloniCreate;
 use CsarCrr\InvoicingIntegration\Provider\Moloni\Category\Delete as MoloniDelete;
 use CsarCrr\InvoicingIntegration\Provider\Moloni\Category\Fetch as MoloniFetch;
 use CsarCrr\InvoicingIntegration\Provider\Moloni\Category\Find as MoloniFind;
 use CsarCrr\InvoicingIntegration\Provider\Moloni\Category\Update as MoloniUpdate;
+use CsarCrr\InvoicingIntegration\Provider\Vendus\Category\Create as VendusCreate;
+use CsarCrr\InvoicingIntegration\Provider\Vendus\Category\Delete as VendusDelete;
+use CsarCrr\InvoicingIntegration\Provider\Vendus\Category\Fetch as VendusFetch;
+use CsarCrr\InvoicingIntegration\Provider\Vendus\Category\Find as VendusFind;
+use CsarCrr\InvoicingIntegration\Provider\Vendus\Category\Update as VendusUpdate;
 
 final class CategoryAction
 {

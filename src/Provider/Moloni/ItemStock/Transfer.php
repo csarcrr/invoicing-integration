@@ -6,8 +6,8 @@ namespace CsarCrr\InvoicingIntegration\Provider\Moloni\ItemStock;
 
 use CsarCrr\InvoicingIntegration\Contracts\IntegrationProvider\ItemStock\ShouldTransferItemStock;
 use CsarCrr\InvoicingIntegration\Exceptions\Providers\RequestFailedException;
-use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Http;
 
 use function throw_if;
 
